@@ -1,0 +1,51 @@
+<views:DialogWindow x:Class="MonsieurVerite.Views.ReleaseHistoryDialog"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:MonsieurVerite"
+                    xmlns:views="clr-namespace:MonsieurVerite.Views"
+                    Title="{x:Static local:Strings.RELEASE_HISTORY}" Width="720"
+                    Loaded="Window_Loaded"
+                    Hyperlink.RequestNavigate="OpenLink">
+
+    <Grid>
+        <Grid Style="{StaticResource DialogRoot}">
+            <Grid.Resources>
+                <Style TargetType="Hyperlink" BasedOn="{StaticResource QuietLink}" />
+            </Grid.Resources>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Style="{StaticResource DialogTitle}"
+                       Text="{x:Static local:Strings.RELEASE_HISTORY}" />
+
+            <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                <Border Height="1" Margin="-24,0" Background="{StaticResource LineBrush}" />
+                <Grid>
+                    <ScrollViewer x:Name="Scroll" Margin="0,0,-23,0" VerticalScrollBarVisibility="Auto"
+                                  ScrollChanged="Scroll_ScrollChanged">
+                        <StackPanel x:Name="Releases" Margin="0,0,23,6" />
+                    </ScrollViewer>
+                    <TextBlock x:Name="StatusText" Style="{StaticResource DialogBody}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               TextAlignment="Center" MaxWidth="480"
+                               Text="{x:Static local:Strings.RELEASE_HISTORY_LOADING}" />
+                </Grid>
+                <Border Height="1" Margin="-24,0" Background="{StaticResource LineBrush}" />
+            </StackPanel>
+
+            <DockPanel Grid.Row="2" Margin="0,20,0,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}"
+                        Content="{x:Static local:Strings.OK}" IsDefault="True" IsCancel="True" />
+                <TextBlock VerticalAlignment="Center">
+                    <Hyperlink x:Name="PageLink">
+                        <Run Text="{x:Static local:Strings.VIEW_ON_GITHUB}" />
+                    </Hyperlink>
+                </TextBlock>
+            </DockPanel>
+        </Grid>
+        <Button Style="{StaticResource DialogCloseButton}" Content="&#xE8BB;" Click="Dismiss" />
+    </Grid>
+</views:DialogWindow>

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using MonsieurVerite.ViewModels;
 
@@ -17,6 +18,18 @@ public partial class MessageDialog : DialogWindow
         dialog.TitleText.Text = message.Title;
         dialog.MessageText.Text = message.Text;
         dialog.PrimaryButton.Content = message.Primary ?? Strings.OK;
+
+        if (message.Text.Length == 0)
+        {
+            dialog.MessageText.Visibility = Visibility.Collapsed;
+        }
+
+        if (message.Versions is { } versions)
+        {
+            dialog.CurrentVersionText.Text = versions.Current;
+            dialog.LatestVersionText.Text = versions.Latest;
+            dialog.VersionLine.Visibility = Visibility.Visible;
+        }
 
         if (message.Secondary is { } secondary)
         {
@@ -41,6 +54,12 @@ public partial class MessageDialog : DialogWindow
             dialog.NotesPanel.Visibility = Visibility.Visible;
             dialog.Width = 720;
             dialog.NotesScroll.MaxHeight = Math.Max(320, owner.ActualHeight - 320);
+            // An image only takes up space once it has downloaded, and the dialog would then grow
+            // and move the buttons out from under the pointer.
+            if (blocks.Any(block => block is Image))
+            {
+                dialog.NotesScroll.Height = dialog.NotesScroll.MaxHeight;
+            }
         }
 
         if (ReleaseNotes.WebLink(message.NotesUrl) is { } link)

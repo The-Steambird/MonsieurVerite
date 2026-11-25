@@ -136,6 +136,10 @@
                               Content="{x:Static local:Strings.HARD_SUB}"
                               IsChecked="{Binding HardSub}"
                               ToolTip="{x:Static local:Strings.HARD_SUB_TIP}" />
+                    <CheckBox Style="{StaticResource OptionCheck}"
+                              Content="{x:Static local:Strings.EFFECT_CARDS}"
+                              IsChecked="{Binding EffectCards}"
+                              ToolTip="{x:Static local:Strings.EFFECT_CARDS_TIP}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,10,0,0"

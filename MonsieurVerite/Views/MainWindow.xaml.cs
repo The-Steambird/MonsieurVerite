@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     private QueueItem? anchor;
     private double logHeight;
 
-    public MainWindow(Settings settings, bool restart)
+    public MainWindow(Settings settings, bool restart, bool updated)
     {
         InitializeComponent();
         var area = SystemParameters.WorkArea;
@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         viewModel = new MainViewModel(settings.ResolveEngine(), settings)
         {
             IsRestart = restart,
+            IsUpdated = updated,
             PickFolder = PickFolder,
             PickFiles = PickFiles,
             ShowSettings = ShowSettings,
@@ -45,6 +46,7 @@ public partial class MainWindow : Window
             CopyText = CopyToClipboard,
             ShowMessage = message => MessageDialog.Show(this, message),
             CloseWindow = Close,
+            ShowReleaseHistory = OpenReleaseHistory,
             FlashWindow = FlashIfInactive,
         };
         ResizeLog(132);
@@ -200,6 +202,10 @@ public partial class MainWindow : Window
 
     private void About_Click(object sender, RoutedEventArgs e) =>
         new AboutDialog(viewModel.HasEngine, viewModel.EngineVersion) { Owner = this }.ShowDialog();
+
+    private void ReleaseHistory_Click(object sender, RoutedEventArgs e) => OpenReleaseHistory();
+
+    private void OpenReleaseHistory() => new ReleaseHistoryDialog(this).ShowDialog();
 
     // Shift+click follows the sorted view, because the range the user sees is the one they mean.
     private void Queue_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

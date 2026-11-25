@@ -62,6 +62,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public Action? CloseWindow { get; set; }
 
+    public Action? ShowReleaseHistory { get; set; }
+
     public Action? FlashWindow { get; set; }
 
     public string RecoveredKeysPath => settings.RecoveredKeysPath;
@@ -129,6 +131,9 @@ public sealed partial class MainViewModel : ObservableObject
     /// checked for updates.
     /// </summary>
     public bool IsRestart { get; init; }
+
+    /// <summary>Started by the install that just replaced the previous version.</summary>
+    public bool IsUpdated { get; init; }
 
     [ObservableProperty] public partial bool IsLogOpen { get; set; }
 
@@ -600,7 +605,13 @@ public sealed partial class MainViewModel : ObservableObject
                 Strings.ENGINE_MISSING_MESSAGE, Detail: detail));
         }
 
-        if (!IsRestart)
+        // The previous version checked for updates just before installing this one.
+        if (IsUpdated)
+        {
+            AppendLog(Strings.UPDATED_LOG(App.Version));
+            ShowReleaseHistory?.Invoke();
+        }
+        else if (!IsRestart)
         {
             await CheckForUpdatesOnStartupAsync().ConfigureAwait(true);
         }
@@ -653,7 +664,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (check.Install is { Installed: true })
         {
             AppendLog(Strings.UPDATE_RESTARTING_LOG);
-            Updater.Relaunch();
+            Updater.Relaunch("--updated");
             CloseWindow?.Invoke();
         }
     }
@@ -792,4 +803,5 @@ public sealed partial class MainViewModel : ObservableObject
 
 public sealed record Message(
     string Title, string Text, string? Primary = null, string? Secondary = null,
-    string? Detail = null, string? Notes = null, string? NotesUrl = null);
+    string? Detail = null, string? Notes = null, string? NotesUrl = null,
+    (string Current, string Latest)? Versions = null);

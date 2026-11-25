@@ -260,9 +260,9 @@ internal sealed class EngineRun(
         if (Update is { Available: true } update)
         {
             var title = Strings.UPDATE_AVAILABLE_TITLE(update.Latest);
-            var text = Strings.UPDATE_AVAILABLE_MESSAGE(update.Current, update.Latest);
-            return new Message(title, text, Strings.UPDATE, Strings.CANCEL,
-                Notes: update.Notes, NotesUrl: update.Url);
+            var versions = (update.Current, update.Latest ?? "");
+            return new Message(title, "", Strings.UPDATE, Strings.LATER,
+                Notes: update.Notes, NotesUrl: update.Url, Versions: versions);
         }
 
         return new Message("Charlotte", question.Prompt, Strings.YES, Strings.NO);

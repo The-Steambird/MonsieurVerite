@@ -63,6 +63,7 @@ public sealed partial class RunOptions : ObservableObject
         DefaultSubtitle = "EN";
         AudioCodec = "flac";
         SkipExisting = true;
+        EffectCards = true;
     }
 
     [ObservableProperty] public partial string DefaultAudio { get; set; }
@@ -85,7 +86,11 @@ public sealed partial class RunOptions : ObservableObject
     [NotifyPropertyChangedFor(nameof(Reencodes))]
     public partial bool HardSub { get; set; }
 
-    [JsonIgnore] public bool Reencodes => UseVapourSynth || HardSub;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Reencodes))]
+    public partial bool EffectCards { get; set; }
+
+    [JsonIgnore] public bool Reencodes => UseVapourSynth || HardSub || EffectCards;
 
     /// <summary>
     /// Null means the default. The default spelled out is stored as null too, because a stored
@@ -189,6 +194,11 @@ public sealed partial class RunOptions : ObservableObject
         if (HardSub)
         {
             arguments.Add("--hard-sub");
+        }
+
+        if (EffectCards)
+        {
+            arguments.Add("--effect-cards");
         }
 
         if (Reencodes)

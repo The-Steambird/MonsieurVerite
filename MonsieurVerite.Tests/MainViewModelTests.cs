@@ -43,6 +43,7 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
 
         var offer = Assert.Single(shown);
         Assert.Equal(Strings.UPDATE_AVAILABLE_TITLE("1.1"), offer.Title);
+        Assert.Equal(("1.0", "1.1"), offer.Versions);
         Assert.Equal("## Fixed", offer.Notes);
         Assert.Equal("https://github.com/o/r/releases/tag/1.1", offer.NotesUrl);
         Assert.Null(offer.Detail);
@@ -112,6 +113,24 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
 
         Assert.Empty(shown);
         Assert.DoesNotContain(viewModel.Log, line => line.Text.Contains("1.1", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AStartAfterAnUpdateShowsTheHistoryAndDoesNotCheckAgain()
+    {
+        var engine = FakeEngine("""@echo checked>"%~dp0checked.txt" """);
+        var settings = new Settings { EnginePath = engine };
+        var viewModel = new MainViewModel(engine, settings) { IsUpdated = true };
+        var shown = DeclineMessages(viewModel);
+        var histories = 0;
+        viewModel.ShowReleaseHistory = () => histories++;
+
+        await viewModel.StartupAsync(Task.CompletedTask);
+
+        Assert.Empty(shown);
+        Assert.Equal(1, histories);
+        Assert.Contains(Strings.UPDATED_LOG(App.Version), viewModel.Log.Select(line => line.Text));
+        Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(engine)!, "checked.txt")));
     }
 
     [Fact]

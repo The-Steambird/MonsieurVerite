@@ -17,12 +17,21 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <TextBlock x:Name="TitleText" Grid.Row="0" Style="{StaticResource DialogTitle}" />
             <TextBlock x:Name="MessageText" Grid.Row="1" Style="{StaticResource DialogBody}" />
 
-            <Border x:Name="DetailPanel" Grid.Row="2" Margin="0,14,0,0" Padding="12,10"
+            <StackPanel x:Name="VersionLine" Grid.Row="2" Orientation="Horizontal"
+                        TextElement.Foreground="{StaticResource DimBrush}" Visibility="Collapsed">
+                <TextBlock x:Name="CurrentVersionText" />
+                <Path Style="{StaticResource Icon}" Data="{StaticResource ArrowRightIcon}"
+                      Width="14" Height="14" Margin="8,0" />
+                <TextBlock x:Name="LatestVersionText" />
+            </StackPanel>
+
+            <Border x:Name="DetailPanel" Grid.Row="3" Margin="0,14,0,0" Padding="12,10"
                     Background="{StaticResource LayerBrush}"
                     BorderBrush="{StaticResource LineStrongBrush}"
                     BorderThickness="1" CornerRadius="6" Visibility="Collapsed">
@@ -33,15 +42,15 @@
                 </ScrollViewer>
             </Border>
 
-            <StackPanel x:Name="NotesPanel" Grid.Row="3" Margin="0,18,0,0" Visibility="Collapsed">
+            <StackPanel x:Name="NotesPanel" Grid.Row="4" Margin="0,18,0,0" Visibility="Collapsed">
                 <Border Height="1" Margin="-24,0" Background="{StaticResource LineBrush}" />
-                <ScrollViewer x:Name="NotesScroll" VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="NotesContent" Margin="0,16,14,6" />
+                <ScrollViewer x:Name="NotesScroll" Margin="0,0,-23,0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="NotesContent" Margin="0,16,23,6" />
                 </ScrollViewer>
                 <Border Height="1" Margin="-24,0" Background="{StaticResource LineBrush}" />
             </StackPanel>
 
-            <DockPanel Grid.Row="4" Margin="0,20,0,0">
+            <DockPanel Grid.Row="5" Margin="0,20,0,0">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button x:Name="PrimaryButton" Style="{StaticResource PrimaryButton}"
                             IsDefault="True" Click="Primary_Click" />

@@ -2,6 +2,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,10 +19,21 @@ using MdInline = Markdig.Syntax.Inlines.Inline;
 
 namespace MonsieurVerite.Views;
 
-/// <summary>Renders GitHub release notes as WPF elements, with Markdig doing the parsing.</summary>
+/// <summary>
+/// Renders GitHub release notes as WPF elements, with Markdig doing the parsing, and fetches the
+/// list of releases.
+/// </summary>
 internal static partial class ReleaseNotes
 {
+    public const string ReleasesPage = "https://github.com/The-Steambird/charlotte/releases";
+
+    private const string ReleasesApi =
+        "https://api.github.com/repos/The-Steambird/charlotte/releases?per_page=100";
+
     private static readonly HttpClient Http = CreateClient();
+
+    private static readonly JsonSerializerOptions GitHubJson =
+        new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UseEmphasisExtras(EmphasisExtraOptions.Strikethrough)
@@ -30,6 +42,39 @@ internal static partial class ReleaseNotes
         .Build();
 
     public static List<FrameworkElement> Render(string markdown) => Blocks(Markdown.Parse(markdown, Pipeline));
+
+    public static async Task<List<Release>> HistoryAsync()
+    {
+        var json = await Http.GetStringAsync(ReleasesApi).ConfigureAwait(true);
+        return History(json);
+    }
+
+    // The repository also publishes releases that are not versions, such as its build tools, and
+    // those are left out. The oldest tags carry a v that the newer ones dropped.
+    internal static List<Release> History(string json)
+    {
+        var releases = new List<(Version Order, Release Release)>();
+        foreach (var entry in JsonSerializer.Deserialize<List<GitHubRelease>>(json, GitHubJson) ?? [])
+        {
+            var match = VersionTag().Match(entry.TagName);
+            if (entry.Draft || !match.Success)
+            {
+                continue;
+            }
+
+            var version = match.Groups[1].Value;
+            var title = entry.Name;
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                title = version;
+            }
+
+            var release = new Release(title, entry.Body ?? "", entry.PublishedAt);
+            releases.Add((Version.Parse(version), release));
+        }
+
+        return releases.OrderByDescending(pair => pair.Order).Select(pair => pair.Release).ToList();
+    }
 
     private static List<FrameworkElement> Blocks(ContainerBlock container)
     {
@@ -446,6 +491,9 @@ internal static partial class ReleaseNotes
         return WebUtility.HtmlDecode(source.Groups[1].Value);
     }
 
+    [GeneratedRegex(@"^v?(\d+(?:\.\d+){1,3})$")]
+    private static partial Regex VersionTag();
+
     [GeneratedRegex(@"<img\b[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex ImageTag();
 
@@ -461,3 +509,10 @@ internal static partial class ReleaseNotes
     [GeneratedRegex(@"^https://github\.com/[\w.-]+/[\w.-]+/(commit|pull|issues|compare)/([^/?#]+)$")]
     private static partial Regex GitHubLink();
 }
+
+/// <summary>A published release, titled the way GitHub shows it.</summary>
+internal sealed record Release(string Title, string Notes, DateTimeOffset? Published);
+
+/// <summary>The fields of GitHub's release object that the history uses.</summary>
+internal sealed record GitHubRelease(
+    string TagName, string? Name, string? Body, bool Draft, DateTimeOffset? PublishedAt);

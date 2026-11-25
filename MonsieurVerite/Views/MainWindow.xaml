@@ -108,6 +108,8 @@
                                 <Separator />
                                 <MenuItem Header="{x:Static local:Strings.CHECK_FOR_UPDATES}"
                                           Command="{Binding CheckForUpdatesCommand}" />
+                                <MenuItem Header="{x:Static local:Strings.RELEASE_HISTORY_MENU}"
+                                          Click="ReleaseHistory_Click" />
                                 <MenuItem Header="{x:Static local:Strings.ABOUT_CHARLOTTE}"
                                           Click="About_Click" />
                                 <Separator />

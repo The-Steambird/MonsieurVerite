@@ -33,6 +33,27 @@ public class ReleaseNotesTests
         """;
 
     [Fact]
+    public void TheHistoryListsVersionsNewestFirstAndLeavesOutTheRest()
+    {
+        const string json = """
+            [
+              {"tag_name":"tools","name":"Build tools","draft":false,"body":"ffmpeg"},
+              {"tag_name":"v0.9.0","name":"","draft":false,"body":"old","published_at":"2026-05-01T10:00:00Z"},
+              {"tag_name":"2.1.0","name":"2.1.0 - Next","draft":true,"body":"unreleased"},
+              {"tag_name":"2.0.10","name":"2.0.10","draft":false,"body":"patch"},
+              {"tag_name":"2.0.1","name":"2.0.1 - Ronova","draft":false,"body":null}
+            ]
+            """;
+
+        var history = ReleaseNotes.History(json);
+
+        Assert.Equal(["2.0.10", "2.0.1 - Ronova", "0.9.0"], history.Select(release => release.Title));
+        Assert.Equal("", history[1].Notes);
+        Assert.Null(history[1].Published);
+        Assert.Equal(new DateTimeOffset(2026, 5, 1, 10, 0, 0, TimeSpan.Zero), history[2].Published);
+    }
+
+    [Fact]
     public void RendersAReleaseBody() => OnSta(() =>
     {
         var blocks = ReleaseNotes.Render(Release);
