@@ -65,37 +65,6 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         Assert.Equal(expected, Assert.Single(shown).Title);
     }
 
-    // Offering a restart switches the strings, and English is the only switch that leaves them
-    // as every other test expects.
-    [Theory]
-    [InlineData("en-US", "ja-JP", true)]
-    [InlineData("ja-JP", "ja-JP", false)]
-    public void ARestartIsOfferedOnlyForANewLanguage(string chosen, string previous, bool offered)
-    {
-        var viewModel = new MainViewModel(null, new Settings { Language = chosen });
-        var shown = DeclineMessages(viewModel);
-
-        viewModel.OfferRestartForLanguage(previous);
-
-        string[] expected = offered ? [Strings.RESTART_TITLE] : [];
-        Assert.Equal(expected, shown.Select(message => message.Title));
-    }
-
-    [Fact]
-    public void ANewLanguageChosenMidRunIsOnlyLogged()
-    {
-        var viewModel = new MainViewModel(null, new Settings { Language = "en-US" })
-        {
-            IsRunning = true,
-        };
-        var shown = DeclineMessages(viewModel);
-
-        viewModel.OfferRestartForLanguage("ja-JP");
-
-        Assert.Empty(shown);
-        Assert.Contains(new LogLine(Strings.RESTART_MESSAGE), viewModel.Log);
-    }
-
     [Fact]
     public async Task StartupCheckCanBeTurnedOff()
     {

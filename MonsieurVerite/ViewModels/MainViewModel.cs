@@ -293,11 +293,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    // A new language needs a restart because a window reads its strings once. Switching them first
-    // puts the question in the language the user just picked.
+    // A new language needs a restart because a window reads its strings once. The question is put
+    // in the language just picked, and the strings go back to the open windows' language after it.
     internal void OfferRestartForLanguage(string previousLanguage)
     {
-        if (settings.Language == previousLanguage)
+        var shownLanguage = Strings.Language;
+        if (settings.Language == previousLanguage || settings.Language == shownLanguage)
         {
             return;
         }
@@ -307,6 +308,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (IsRunning)
         {
             AppendLog(Strings.RESTART_MESSAGE);
+            Strings.Use(shownLanguage);
             return;
         }
 
@@ -314,6 +316,7 @@ public sealed partial class MainViewModel : ObservableObject
             Strings.RESTART_NOW, Strings.LATER);
         if (ShowMessage?.Invoke(question) != true)
         {
+            Strings.Use(shownLanguage);
             return;
         }
 
