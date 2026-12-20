@@ -1,4 +1,3 @@
-using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -54,7 +53,7 @@ public class ReleaseNotesTests
     }
 
     [Fact]
-    public void RendersAReleaseBody() => OnSta(() =>
+    public void RendersAReleaseBody() => Sta.Run(() =>
     {
         var blocks = ReleaseNotes.Render(Release);
 
@@ -81,7 +80,7 @@ public class ReleaseNotesTests
     });
 
     [Fact]
-    public void ListsNumberNestAndContinue() => OnSta(() =>
+    public void ListsNumberNestAndContinue() => Sta.Run(() =>
     {
         var blocks = ReleaseNotes.Render("3. first\ncontinued\n   - nested\n4. second\n\nafter");
 
@@ -90,7 +89,7 @@ public class ReleaseNotesTests
     });
 
     [Fact]
-    public void QuotesCodeAndStrikethroughRender() => OnSta(() =>
+    public void QuotesCodeAndStrikethroughRender() => Sta.Run(() =>
     {
         var blocks = ReleaseNotes.Render("""
             > quoted ~~gone~~
@@ -104,7 +103,7 @@ public class ReleaseNotesTests
     });
 
     [Fact]
-    public void TablesAndTaskListsShowAsTheirText() => OnSta(() =>
+    public void TablesAndTaskListsShowAsTheirText() => Sta.Run(() =>
     {
         var blocks = ReleaseNotes.Render("| Key | Value |\n| --- | ----- |\n\n- [x] done");
 
@@ -112,11 +111,11 @@ public class ReleaseNotesTests
     });
 
     [Fact]
-    public void TagsInCodeSpansAreKept() => OnSta(() =>
+    public void TagsInCodeSpansAreKept() => Sta.Run(() =>
         Assert.Equal(["Pass --key <hex> here"], ReleaseNotes.Render("Pass `--key <hex>` here").SelectMany(Texts)));
 
     [Fact]
-    public void LinkedImagesShowTheImage() => OnSta(() =>
+    public void LinkedImagesShowTheImage() => Sta.Run(() =>
     {
         var blocks = ReleaseNotes.Render(
             "[![shot](https://example.invalid/a.png)](https://example.com/video)\n\n" +
@@ -128,7 +127,7 @@ public class ReleaseNotesTests
     });
 
     [Fact]
-    public void LinksWithoutTextShowTheirUrl() => OnSta(() =>
+    public void LinksWithoutTextShowTheirUrl() => Sta.Run(() =>
     {
         var blocks = ReleaseNotes.Render("See https://example.com/docs or [](https://example.com/faq).");
 
@@ -139,11 +138,11 @@ public class ReleaseNotesTests
     });
 
     [Fact]
-    public void NotesWithNothingToShowRenderNothing() => OnSta(() =>
+    public void NotesWithNothingToShowRenderNothing() => Sta.Run(() =>
         Assert.Empty(ReleaseNotes.Render("<!-- template -->\n\n<div>\n<img src=\"assets/local.png\">\n</div>")));
 
     [Fact]
-    public void OnlyWebLinksAreClickable() => OnSta(() =>
+    public void OnlyWebLinksAreClickable() => Sta.Run(() =>
     {
         var blocks = ReleaseNotes.Render("[local](file:///C:/Windows) and [web](https://example.com)");
 
@@ -191,28 +190,4 @@ public class ReleaseNotesTests
         Span span => span.Inlines.SelectMany(Links),
         _ => [],
     };
-
-    // WPF elements can only be made on an STA thread, and xunit runs tests on MTA ones.
-    private static void OnSta(Action test)
-    {
-        Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                test();
-            }
-            catch (Exception e)
-            {
-                failure = e;
-            }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (failure is not null)
-        {
-            ExceptionDispatchInfo.Throw(failure);
-        }
-    }
 }

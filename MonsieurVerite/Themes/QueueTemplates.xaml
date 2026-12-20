@@ -233,7 +233,7 @@
     </Style>
 
     <Style x:Key="KeyPresentGlyph" TargetType="Path" BasedOn="{StaticResource PresentGlyph}">
-        <Setter Property="ToolTip" Value="{x:Static local:Strings.KEY_PRESENT_TIP}" />
+        <Setter Property="ToolTip" Value="{Binding Path=(local:Strings.KEY_PRESENT_TIP)}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Key}" Value="Present">
                 <Setter Property="Visibility" Value="Visible" />
@@ -244,7 +244,7 @@
     <Style x:Key="KeyMissingGlyph" TargetType="Path" BasedOn="{StaticResource StateGlyph}">
         <Setter Property="Data" Value="{StaticResource CrossIcon}" />
         <Setter Property="Stroke" Value="{StaticResource FaintBrush}" />
-        <Setter Property="ToolTip" Value="{x:Static local:Strings.KEY_MISSING_TIP}" />
+        <Setter Property="ToolTip" Value="{Binding Path=(local:Strings.KEY_MISSING_TIP)}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Key}" Value="Missing">
                 <Setter Property="Visibility" Value="Visible" />
@@ -274,7 +274,7 @@
     </Style>
 
     <Style x:Key="KeyStateText" TargetType="TextBlock">
-        <Setter Property="Text" Value="{x:Static local:Strings.KEY_RECOVERED}" />
+        <Setter Property="Text" Value="{Binding Path=(local:Strings.KEY_RECOVERED)}" />
         <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="FontSize" Value="11.5" />
@@ -302,7 +302,7 @@
     <Style x:Key="SubtitlesMissingGlyph" TargetType="Path" BasedOn="{StaticResource StateGlyph}">
         <Setter Property="Data" Value="{StaticResource CrossIcon}" />
         <Setter Property="Stroke" Value="{StaticResource FaintBrush}" />
-        <Setter Property="ToolTip" Value="{x:Static local:Strings.NO_SUBTITLES_TIP}" />
+        <Setter Property="ToolTip" Value="{Binding Path=(local:Strings.NO_SUBTITLES_TIP)}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding HasSubtitles}" Value="False">
                 <Setter Property="Visibility" Value="Visible" />

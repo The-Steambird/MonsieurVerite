@@ -25,21 +25,24 @@ public class StringsTests
         Assert.All(Strings.English, pair => Assert.False(string.IsNullOrWhiteSpace(pair.Value), pair.Key));
     }
 
-    // x:Static resolves only public members, and only when the window that names one opens.
-    // Neither the build nor starting the app catches a string it cannot see.
+    // A binding to a member it cannot see shows nothing and raises no error. x:Static keeps its text
+    // through a language switch, and WPF resolves the short {Binding (local:Strings.X)} too late to
+    // listen and throws once the window shows.
     [Fact]
-    public void EveryStringTheXamlNamesIsPublic()
+    public void EveryStringTheXamlNamesIsAPublicPathBinding()
     {
         var project = Path.Combine(RepositoryRoot(), "MonsieurVerite");
-        var names = Directory.EnumerateFiles(project, "*.xaml", SearchOption.AllDirectories)
-            .Select(File.ReadAllText)
-            .SelectMany(xaml => Regex.Matches(xaml, @"local:Strings\.(\w+)"))
+        var xaml = string.Concat(Directory
+            .EnumerateFiles(project, "*.xaml", SearchOption.AllDirectories)
+            .Select(File.ReadAllText));
+        var names = Regex.Matches(xaml, @"local:Strings\.(\w+)")
             .Select(match => match.Groups[1].Value)
-            .Distinct()
             .ToList();
+        var bindings = Regex.Matches(xaml, @"\{Binding Path=\(local:Strings\.\w+\)\}");
 
         Assert.NotEmpty(names);
-        Assert.All(names, name =>
+        Assert.Equal(names.Count, bindings.Count);
+        Assert.All(names.Distinct(), name =>
             Assert.NotNull(typeof(Strings).GetProperty(name, BindingFlags.Public | BindingFlags.Static)));
     }
 

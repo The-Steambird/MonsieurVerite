@@ -11,7 +11,6 @@ namespace MonsieurVerite.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     private const int LogCapacity = 2000;
-    private static readonly string SavedQueuePath = Path.Combine(AppContext.BaseDirectory, "queue.json");
     private readonly Settings settings;
     private EngineRun? run;
 
@@ -125,12 +124,6 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public double TaskbarProgress => run?.Completion ?? 0;
-
-    /// <summary>
-    /// Started by a language restart. The previous instance handed over its queue and already
-    /// checked for updates.
-    /// </summary>
-    public bool IsRestart { get; init; }
 
     /// <summary>Started by the install that just replaced the previous version.</summary>
     public bool IsUpdated { get; init; }
@@ -284,53 +277,29 @@ public sealed partial class MainViewModel : ObservableObject
     private void EditSettings()
     {
         var previousPath = EnginePath;
-        var previousLanguage = settings.Language;
         if (ShowSettings?.Invoke(settings) ?? false)
         {
             SaveSettings();
             ApplyEngineSetting(previousPath);
-            OfferRestartForLanguage(previousLanguage);
+            ApplyLanguage();
         }
     }
 
-    // A new language needs a restart because a window reads its strings once. The question is put
-    // in the language just picked, and the strings go back to the open windows' language after it.
-    internal void OfferRestartForLanguage(string previousLanguage)
+    // The xaml binds to Strings and follows the switch by itself. These are the texts built in code.
+    internal void ApplyLanguage()
     {
-        var shownLanguage = Strings.Language;
-        if (settings.Language == previousLanguage || settings.Language == shownLanguage)
+        if (settings.Language == Strings.Language)
         {
             return;
         }
 
         Strings.Use(settings.Language);
-
-        if (IsRunning)
+        OnPropertyChanged(nameof(StartLabel));
+        OnPropertyChanged(nameof(CancelLabel));
+        foreach (var item in Items)
         {
-            AppendLog(Strings.RESTART_MESSAGE);
-            Strings.Use(shownLanguage);
-            return;
+            item.RefreshLabels();
         }
-
-        var question = new Message(Strings.RESTART_TITLE, Strings.RESTART_MESSAGE,
-            Strings.RESTART_NOW, Strings.LATER);
-        if (ShowMessage?.Invoke(question) != true)
-        {
-            Strings.Use(shownLanguage);
-            return;
-        }
-
-        try
-        {
-            Items.Save(SavedQueuePath);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // The next instance probes the folder instead, as on any start.
-        }
-
-        Updater.Relaunch("--restart");
-        CloseWindow?.Invoke();
     }
 
     // Resolved again even when the path is unchanged, because the file may have appeared there
@@ -586,16 +555,7 @@ public sealed partial class MainViewModel : ObservableObject
     // wait for the window, because one opened earlier would appear alone on the desktop.
     public async Task StartupAsync(Task windowShown)
     {
-        // Every start takes and deletes the file, including one left by a restart that never came up.
-        var saved = QueueItems.TakeSaved(SavedQueuePath);
-        if (IsRestart && saved is not null)
-        {
-            foreach (var row in saved)
-            {
-                Items.Add(QueueItem.Restore(row));
-            }
-        }
-        else if (Directory.Exists(SourceDirectory))
+        if (Directory.Exists(SourceDirectory))
         {
             await LoadSourceAsync(SourceDirectory).ConfigureAwait(true);
         }
@@ -614,7 +574,7 @@ public sealed partial class MainViewModel : ObservableObject
             AppendLog(Strings.UPDATED_LOG(App.Version));
             ShowReleaseHistory?.Invoke();
         }
-        else if (!IsRestart)
+        else
         {
             await CheckForUpdatesOnStartupAsync().ConfigureAwait(true);
         }

@@ -3,7 +3,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:MonsieurVerite"
                     xmlns:views="clr-namespace:MonsieurVerite.Views"
-                    Title="{x:Static local:Strings.ABOUT_CHARLOTTE}" Width="460"
+                    Title="{Binding Path=(local:Strings.ABOUT_CHARLOTTE)}" Width="460"
                     Hyperlink.RequestNavigate="OpenLink">
 
     <views:DialogWindow.Resources>
@@ -25,7 +25,7 @@
         <StackPanel Style="{StaticResource DialogRoot}">
             <TextBlock x:Name="TitleText" Style="{StaticResource DialogTitle}" />
             <TextBlock Style="{StaticResource DialogBody}"
-                       Text="{x:Static local:Strings.ABOUT_BLURB}" />
+                       Text="{Binding Path=(local:Strings.ABOUT_BLURB)}" />
 
             <Border Margin="0,14,0,0" Padding="12,10"
                     Background="{StaticResource LayerBrush}"
@@ -42,13 +42,13 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Label}"
-                               Text="{x:Static local:Strings.BUILD}" />
+                               Text="{Binding Path=(local:Strings.BUILD)}" />
                     <TextBlock x:Name="BuildText" Grid.Row="0" Grid.Column="1"
                                Style="{StaticResource Value}"
                                FontFamily="{StaticResource MonoFont}" />
 
                     <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Label}"
-                               Text="{x:Static local:Strings.ENGINE}" />
+                               Text="{Binding Path=(local:Strings.ENGINE)}" />
                     <TextBlock x:Name="EngineText" Grid.Row="1" Grid.Column="1"
                                Style="{StaticResource Value}" />
                 </Grid>
@@ -63,22 +63,22 @@
             </TextBlock>
 
             <TextBlock Style="{StaticResource DialogCaption}" Margin="0,16,0,0"
-                       Text="{x:Static local:Strings.COPYRIGHT}" />
+                       Text="{Binding Path=(local:Strings.COPYRIGHT)}" />
 
             <Grid Margin="0,14,0,0">
                 <TextBlock VerticalAlignment="Center" FontSize="12">
                     <Hyperlink NavigateUri="https://github.com/The-Steambird/charlotte">GitHub</Hyperlink>
                     <Run Foreground="{StaticResource FaintBrush}"> · </Run>
                     <Hyperlink NavigateUri="https://github.com/The-Steambird/charlotte/issues">
-                        <Run Text="{x:Static local:Strings.REPORT_ISSUE}" />
+                        <Run Text="{Binding Path=(local:Strings.REPORT_ISSUE)}" />
                     </Hyperlink>
                     <Run Foreground="{StaticResource FaintBrush}"> · </Run>
                     <Hyperlink
                         NavigateUri="https://github.com/The-Steambird/charlotte/blob/master/LICENSE">
-                        <Run Text="{x:Static local:Strings.LICENSE}" />
+                        <Run Text="{Binding Path=(local:Strings.LICENSE)}" />
                     </Hyperlink>
                 </TextBlock>
-                <Button Content="{x:Static local:Strings.OK}" Style="{StaticResource PrimaryButton}"
+                <Button Content="{Binding Path=(local:Strings.OK)}" Style="{StaticResource PrimaryButton}"
                         HorizontalAlignment="Right"
                         IsDefault="True" IsCancel="True" />
             </Grid>

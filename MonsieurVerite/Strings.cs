@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
@@ -28,10 +29,14 @@ public static partial class Strings
     /// <summary>The language picked in Settings, passed to the engine as CHARLOTTE_LANG.</summary>
     public static string Language { get; private set; } = SourceLanguage;
 
+    /// <summary>WPF finds this event by its name, and every binding to a member follows it.</summary>
+    public static event EventHandler<PropertyChangedEventArgs>? StaticPropertyChanged;
+
     public static void Use(string language)
     {
         Language = language;
         translation = language == SourceLanguage ? null : Load(language);
+        StaticPropertyChanged?.Invoke(null, new PropertyChangedEventArgs(""));
     }
 
     internal static List<Language> Choices() =>

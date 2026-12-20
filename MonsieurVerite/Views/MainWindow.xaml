@@ -60,7 +60,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource Icon}"
                                   Data="{StaticResource FolderOpenIcon}" Margin="0,0,8,0" />
-                            <TextBlock Text="{x:Static local:Strings.OPEN_FOLDER}"
+                            <TextBlock Text="{Binding Path=(local:Strings.OPEN_FOLDER)}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
@@ -70,7 +70,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource Icon}"
                                   Data="{StaticResource GamepadIcon}" Margin="0,0,8,0" />
-                            <TextBlock Text="{x:Static local:Strings.LOAD_FROM_GAME}"
+                            <TextBlock Text="{Binding Path=(local:Strings.LOAD_FROM_GAME)}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
@@ -80,7 +80,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource Icon}"
                                   Data="{StaticResource FilePlusIcon}" Margin="0,0,8,0" />
-                            <TextBlock Text="{x:Static local:Strings.ADD_FILES}"
+                            <TextBlock Text="{Binding Path=(local:Strings.ADD_FILES)}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
@@ -89,31 +89,31 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Style="{StaticResource ToolbarIconButton}"
                             Command="{Binding CaptureKeysCommand}"
-                            ToolTip="{x:Static local:Strings.CAPTURE_KEYS}">
+                            ToolTip="{Binding Path=(local:Strings.CAPTURE_KEYS)}">
                         <Path Style="{StaticResource Icon}" Data="{StaticResource KeyRoundIcon}" />
                     </Button>
                     <Button Style="{StaticResource ToolbarIconButton}"
                             Command="{Binding EditSettingsCommand}"
-                            ToolTip="{x:Static local:Strings.SETTINGS_TIP}">
+                            ToolTip="{Binding Path=(local:Strings.SETTINGS_TIP)}">
                         <Path Style="{StaticResource Icon}" Data="{StaticResource GearIcon}" />
                     </Button>
                     <Button x:Name="MoreButton" Style="{StaticResource ToolbarIconButton}"
-                            Click="More_Click" ToolTip="{x:Static local:Strings.MORE_TIP}">
+                            Click="More_Click" ToolTip="{Binding Path=(local:Strings.MORE_TIP)}">
                         <Button.ContextMenu>
                             <ContextMenu x:Name="MoreMenu">
-                                <MenuItem Header="{x:Static local:Strings.OPEN_OUTPUT_FOLDER}"
+                                <MenuItem Header="{Binding Path=(local:Strings.OPEN_OUTPUT_FOLDER)}"
                                           Command="{Binding OpenOutputFolderCommand}" />
-                                <MenuItem Header="{x:Static local:Strings.SHOW_RECOVERED_KEYS}"
+                                <MenuItem Header="{Binding Path=(local:Strings.SHOW_RECOVERED_KEYS)}"
                                           Command="{Binding ShowRecoveredKeysCommand}" />
                                 <Separator />
-                                <MenuItem Header="{x:Static local:Strings.CHECK_FOR_UPDATES}"
+                                <MenuItem Header="{Binding Path=(local:Strings.CHECK_FOR_UPDATES)}"
                                           Command="{Binding CheckForUpdatesCommand}" />
-                                <MenuItem Header="{x:Static local:Strings.RELEASE_HISTORY_MENU}"
+                                <MenuItem Header="{Binding Path=(local:Strings.RELEASE_HISTORY_MENU)}"
                                           Click="ReleaseHistory_Click" />
-                                <MenuItem Header="{x:Static local:Strings.ABOUT_CHARLOTTE}"
+                                <MenuItem Header="{Binding Path=(local:Strings.ABOUT_CHARLOTTE)}"
                                           Click="About_Click" />
                                 <Separator />
-                                <MenuItem Header="{x:Static local:Strings.EXIT}"
+                                <MenuItem Header="{Binding Path=(local:Strings.EXIT)}"
                                           Click="Exit_Click" />
                             </ContextMenu>
                         </Button.ContextMenu>
@@ -176,20 +176,20 @@
 
                 <DataGrid.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Header="{x:Static local:Strings.REMOVE_FROM_QUEUE}"
+                        <MenuItem Header="{Binding Path=(local:Strings.REMOVE_FROM_QUEUE)}"
                                   Command="{Binding RemoveCheckedCommand}" />
-                        <MenuItem Header="{x:Static local:Strings.RECOVER_KEY}"
+                        <MenuItem Header="{Binding Path=(local:Strings.RECOVER_KEY)}"
                                   Command="{Binding RecoverKeysCommand}" />
-                        <MenuItem Header="{x:Static local:Strings.SET_KEY_MANUALLY}"
+                        <MenuItem Header="{Binding Path=(local:Strings.SET_KEY_MANUALLY)}"
                                   Command="{Binding SetKeyCommand}" />
-                        <MenuItem Header="{x:Static local:Strings.COPY_VIDEO_KEY}"
+                        <MenuItem Header="{Binding Path=(local:Strings.COPY_VIDEO_KEY)}"
                                   Command="{Binding CopyVideoKeyCommand}" />
-                        <MenuItem Header="{x:Static local:Strings.RETRY_FAILED}"
+                        <MenuItem Header="{Binding Path=(local:Strings.RETRY_FAILED)}"
                                   Command="{Binding RetryFailedCommand}" />
                         <Separator />
-                        <MenuItem Header="{x:Static local:Strings.OPEN_OUTPUT_FOLDER}"
+                        <MenuItem Header="{Binding Path=(local:Strings.OPEN_OUTPUT_FOLDER)}"
                                   Command="{Binding OpenOutputFolderCommand}" />
-                        <MenuItem Header="{x:Static local:Strings.UNCHECK_ALL}"
+                        <MenuItem Header="{Binding Path=(local:Strings.UNCHECK_ALL)}"
                                   Command="{Binding UncheckAllCommand}" />
                     </ContextMenu>
                 </DataGrid.ContextMenu>
@@ -200,31 +200,31 @@
                                             HeaderTemplate="{StaticResource QueueCheckHeader}"
                                             CellStyle="{StaticResource QueueCheckCellStyle}"
                                             CellTemplate="{StaticResource QueueCheckCell}" />
-                    <DataGridTemplateColumn Header="{x:Static local:Strings.COLUMN_NAME}"
+                    <DataGridTemplateColumn Header="{Binding Path=(local:Strings.COLUMN_NAME)}"
                                             Width="*" MinWidth="180"
                                             SortMemberPath="FileName"
                                             CellTemplate="{StaticResource QueueNameCell}" />
-                    <DataGridTemplateColumn Header="{x:Static local:Strings.COLUMN_SIZE}"
+                    <DataGridTemplateColumn Header="{Binding Path=(local:Strings.COLUMN_SIZE)}"
                                             Width="90" MinWidth="60"
                                             SortMemberPath="Size"
                                             CellTemplate="{StaticResource QueueSizeCell}" />
-                    <DataGridTemplateColumn Header="{x:Static local:Strings.COLUMN_VERSION}"
+                    <DataGridTemplateColumn Header="{Binding Path=(local:Strings.COLUMN_VERSION)}"
                                             Width="90" MinWidth="65"
                                             SortMemberPath="VersionOrder"
                                             CellTemplate="{StaticResource QueueVersionCell}" />
-                    <DataGridTemplateColumn Header="{x:Static local:Strings.COLUMN_KEY}"
+                    <DataGridTemplateColumn Header="{Binding Path=(local:Strings.COLUMN_KEY)}"
                                             Width="105" MinWidth="80"
                                             SortMemberPath="Key"
                                             CellTemplate="{StaticResource QueueKeyCell}" />
-                    <DataGridTemplateColumn Header="{x:Static local:Strings.COLUMN_SUBTITLES}"
+                    <DataGridTemplateColumn Header="{Binding Path=(local:Strings.COLUMN_SUBTITLES)}"
                                             Width="100" MinWidth="60"
                                             SortMemberPath="HasSubtitles"
                                             CellTemplate="{StaticResource QueueSubtitlesCell}" />
-                    <DataGridTemplateColumn Header="{x:Static local:Strings.COLUMN_STATUS}"
+                    <DataGridTemplateColumn Header="{Binding Path=(local:Strings.COLUMN_STATUS)}"
                                             Width="140" MinWidth="80"
                                             SortMemberPath="Status"
                                             CellTemplate="{StaticResource QueueStatusCell}" />
-                    <DataGridTemplateColumn Header="{x:Static local:Strings.COLUMN_PROGRESS}"
+                    <DataGridTemplateColumn Header="{Binding Path=(local:Strings.COLUMN_PROGRESS)}"
                                             Width="180" MinWidth="150"
                                             SortMemberPath="Progress"
                                             CellTemplate="{StaticResource QueueProgressCell}" />
@@ -236,10 +236,10 @@
                       Height="40"
                       Stroke="{StaticResource LineStrongBrush}" StrokeThickness="1.5"
                       Margin="0,0,0,14" />
-                <TextBlock Text="{x:Static local:Strings.EMPTY_QUEUE_TITLE}" FontSize="14"
+                <TextBlock Text="{Binding Path=(local:Strings.EMPTY_QUEUE_TITLE)}" FontSize="14"
                            Foreground="{StaticResource DimBrush}"
                            HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Static local:Strings.EMPTY_QUEUE_HINT}"
+                <TextBlock Text="{Binding Path=(local:Strings.EMPTY_QUEUE_HINT)}"
                            FontSize="12"
                            Foreground="{StaticResource FaintBrush}"
                            HorizontalAlignment="Center" Margin="0,6,0,0" />
@@ -256,7 +256,7 @@
                     <StackPanel Orientation="Horizontal">
                         <Path Style="{StaticResource LogChevron}"
                               Data="{StaticResource ChevronDownIcon}" />
-                        <TextBlock Text="{x:Static local:Strings.LOG}" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding Path=(local:Strings.LOG)}" FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </ToggleButton>
@@ -288,12 +288,12 @@
                         </ListBox.ItemTemplate>
                         <ListBox.ContextMenu>
                             <ContextMenu>
-                                <MenuItem Header="{x:Static local:Strings.COPY}"
+                                <MenuItem Header="{Binding Path=(local:Strings.COPY)}"
                                           Click="CopyLog_Click" />
-                                <MenuItem Header="{x:Static local:Strings.COPY_ALL}"
+                                <MenuItem Header="{Binding Path=(local:Strings.COPY_ALL)}"
                                           Click="CopyAllLog_Click" />
                                 <Separator />
-                                <MenuItem Header="{x:Static local:Strings.CLEAR}"
+                                <MenuItem Header="{Binding Path=(local:Strings.CLEAR)}"
                                           Command="{Binding ClearLogCommand}" />
                             </ContextMenu>
                         </ListBox.ContextMenu>
@@ -340,9 +340,9 @@
                                 </Style.Triggers>
                             </Style>
                         </StackPanel.Style>
-                        <Button Content="{x:Static local:Strings.SKIP_FILE}"
+                        <Button Content="{Binding Path=(local:Strings.SKIP_FILE)}"
                                 Command="{Binding SkipCommand}"
-                                ToolTip="{x:Static local:Strings.SKIP_FILE_TIP}" />
+                                ToolTip="{Binding Path=(local:Strings.SKIP_FILE_TIP)}" />
                         <Button Content="{Binding CancelLabel}" Command="{Binding CancelCommand}"
                                 Margin="8,0,0,0" ToolTip="Esc" />
                     </StackPanel>
@@ -354,15 +354,15 @@
                 <Button DockPanel.Dock="Right" Margin="8,0,0,0"
                         Style="{StaticResource ActionButton}"
                         Command="{Binding BrowseOutputCommand}"
-                        ToolTip="{x:Static local:Strings.CHOOSE_OUTPUT_TIP}">
+                        ToolTip="{Binding Path=(local:Strings.CHOOSE_OUTPUT_TIP)}">
                     <StackPanel Orientation="Horizontal">
                         <Path Style="{StaticResource Icon}" Data="{StaticResource FolderIcon}"
                               Margin="0,0,8,0" />
-                        <TextBlock Text="{x:Static local:Strings.BROWSE}"
+                        <TextBlock Text="{Binding Path=(local:Strings.BROWSE)}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <TextBlock DockPanel.Dock="Left" Text="{x:Static local:Strings.OUTPUT}"
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Path=(local:Strings.OUTPUT)}"
                            FontSize="12"
                            Foreground="{StaticResource FaintBrush}"
                            VerticalAlignment="Center" Margin="0,0,10,0" />
@@ -385,10 +385,10 @@
                       Height="36"
                       Stroke="{StaticResource AccentBrush}"
                       Margin="0,0,0,12" />
-                <TextBlock Text="{x:Static local:Strings.DROP_TITLE}" FontSize="15"
+                <TextBlock Text="{Binding Path=(local:Strings.DROP_TITLE)}" FontSize="15"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Static local:Strings.DROP_HINT}" FontSize="12"
+                <TextBlock Text="{Binding Path=(local:Strings.DROP_HINT)}" FontSize="12"
                            Foreground="{StaticResource DimBrush}" HorizontalAlignment="Center"
                            Margin="0,6,0,0" />
             </StackPanel>

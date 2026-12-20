@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MonsieurVerite.Engine;
 
@@ -63,44 +62,6 @@ public sealed class QueueItems : ObservableCollection<QueueItem>
 
     private void OnRowChanged(object? sender, PropertyChangedEventArgs e) =>
         RowChanged?.Invoke(sender, e);
-
-    public void Save(string path)
-    {
-        var rows = this.Select(item => item.ToSaved()).ToList();
-        AtomicFile.WriteAllText(path, JsonSerializer.Serialize(rows));
-    }
-
-    /// <summary>
-    /// Reads a saved queue and deletes the file. A missing or unreadable one gives null, and the
-    /// folder is probed as on any start.
-    /// </summary>
-    public static List<SavedRow>? TakeSaved(string path)
-    {
-        if (!File.Exists(path))
-        {
-            return null;
-        }
-
-        string text;
-        try
-        {
-            text = File.ReadAllText(path);
-            File.Delete(path);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize<List<SavedRow>>(text);
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
 }
 
 public sealed partial class QueueItem : ObservableObject
@@ -258,17 +219,11 @@ public sealed partial class QueueItem : ObservableObject
         }
     }
 
-    public SavedRow ToSaved() => new(FullPath, IsChecked, Key, Version, Subtitles, StreamCipher, VideoKey);
-
-    public static QueueItem Restore(SavedRow row) => new(row.FullPath)
+    public void RefreshLabels()
     {
-        IsChecked = row.IsChecked,
-        Key = row.Key,
-        Version = row.Version,
-        Subtitles = row.Subtitles,
-        StreamCipher = row.StreamCipher,
-        VideoKey = row.VideoKey,
-    };
+        OnPropertyChanged(nameof(StatusLabel));
+        OnPropertyChanged(nameof(SubtitlesTip));
+    }
 
     private void SetState(ItemStatus status, string detail, double progress)
     {
@@ -277,8 +232,3 @@ public sealed partial class QueueItem : ObservableObject
         Progress = progress;
     }
 }
-
-/// <summary>A row as a language restart hands it to the next instance, without its run status.</summary>
-public sealed record SavedRow(
-    string FullPath, bool IsChecked, KeyState Key, string? Version,
-    IReadOnlyList<string>? Subtitles, bool StreamCipher, ulong? VideoKey);

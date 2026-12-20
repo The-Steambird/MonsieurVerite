@@ -24,9 +24,8 @@ public partial class App
         ThemeMode = ThemeMode.Dark;
         EventManager.RegisterClassHandler(typeof(Window), UIElement.PreviewMouseDownEvent,
             new MouseButtonEventHandler(BlurOnClickOutside));
-        var restart = e.Args.Contains("--restart");
         var updated = e.Args.Contains("--updated");
-        new MainWindow(settings, restart, updated).Show();
+        new MainWindow(settings, updated).Show();
     }
 
     // The SDK appends the commit hash to the informational version after a plus sign.

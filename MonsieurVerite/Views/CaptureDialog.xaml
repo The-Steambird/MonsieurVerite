@@ -8,26 +8,26 @@
                     xmlns:vm="clr-namespace:MonsieurVerite.ViewModels"
                     mc:Ignorable="d"
                     d:DataContext="{d:DesignInstance Type=vm:KeyCapture}"
-                    Title="{x:Static local:Strings.CAPTURE_KEYS}" Width="620">
+                    Title="{Binding Path=(local:Strings.CAPTURE_KEYS)}" Width="620">
 
     <Grid>
         <StackPanel Style="{StaticResource DialogRoot}">
             <TextBlock Style="{StaticResource DialogTitle}"
-                       Text="{x:Static local:Strings.CAPTURE_KEYS}" />
+                       Text="{Binding Path=(local:Strings.CAPTURE_KEYS)}" />
             <TextBlock Style="{StaticResource DialogBody}" Margin="0,0,0,14"
-                       Text="{x:Static local:Strings.CAPTURE_INSTRUCTIONS}" />
+                       Text="{Binding Path=(local:Strings.CAPTURE_INSTRUCTIONS)}" />
 
             <Grid Margin="0,0,0,8">
                 <CheckBox Style="{StaticResource OptionCheck}" VerticalAlignment="Center"
-                          Margin="0" Content="{x:Static local:Strings.CAPTURE_NEW_ONLY}"
-                          ToolTip="{x:Static local:Strings.CAPTURE_NEW_ONLY_TIP}"
+                          Margin="0" Content="{Binding Path=(local:Strings.CAPTURE_NEW_ONLY)}"
+                          ToolTip="{Binding Path=(local:Strings.CAPTURE_NEW_ONLY_TIP)}"
                           IsChecked="{Binding NewKeysOnly}" />
                 <Button Style="{StaticResource ActionButton}" HorizontalAlignment="Right"
                         Command="{Binding CopyCommand}">
                     <StackPanel Orientation="Horizontal">
                         <Path Style="{StaticResource Icon}" Data="{StaticResource CopyIcon}"
                               Margin="0,0,8,0" />
-                        <TextBlock Text="{x:Static local:Strings.COPY_ALL}"
+                        <TextBlock Text="{Binding Path=(local:Strings.COPY_ALL)}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
@@ -73,7 +73,7 @@
                         <TextBlock Text="{Binding ButtonLabel}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Content="{x:Static local:Strings.CLOSE}"
+                <Button Content="{Binding Path=(local:Strings.CLOSE)}"
                         Style="{StaticResource ActionButton}" IsCancel="True"
                         Margin="8,0,0,0" />
             </StackPanel>

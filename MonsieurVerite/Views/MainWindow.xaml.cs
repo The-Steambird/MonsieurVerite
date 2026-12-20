@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     private QueueItem? anchor;
     private double logHeight;
 
-    public MainWindow(Settings settings, bool restart, bool updated)
+    public MainWindow(Settings settings, bool updated)
     {
         InitializeComponent();
         var area = SystemParameters.WorkArea;
@@ -36,7 +36,6 @@ public partial class MainWindow : Window
 
         viewModel = new MainViewModel(settings.ResolveEngine(), settings)
         {
-            IsRestart = restart,
             IsUpdated = updated,
             PickFolder = PickFolder,
             PickFiles = PickFiles,
