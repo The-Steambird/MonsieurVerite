@@ -1,4 +1,5 @@
 using System.IO;
+using MonsieurVerite.ViewModels;
 
 namespace MonsieurVerite.Tests;
 
@@ -38,6 +39,22 @@ public class SettingsTests : IDisposable
         Assert.Equal(engine, loaded.EnginePath);
         Assert.Equal(scratch.File(Path.Combine("charlotte", "recovered_keys.json")), loaded.RecoveredKeysPath);
         Assert.Equal(saved.Options.ToArguments(), loaded.Options.ToArguments());
+    }
+
+    [Fact]
+    public void AFileFromBeforeTheEncodeDefaultsMovedDropsItsEncodeOptions()
+    {
+        var path = scratch.File("settings.json");
+        File.WriteAllText(path,
+            """{"Options": {"DefaultAudio": "en", "Crf": 13.5, "Preset": "slower", "X265Params": "rd=6"}}""");
+
+        var loaded = Settings.Load(path);
+
+        Assert.Null(loaded.Options.Crf);
+        Assert.Null(loaded.Options.Preset);
+        Assert.Null(loaded.Options.X265Params);
+        Assert.Equal("en", loaded.Options.DefaultAudio);
+        Assert.Equal(RunOptions.EncodeDefaults, loaded.EncodeDefaults);
     }
 
     [Fact]

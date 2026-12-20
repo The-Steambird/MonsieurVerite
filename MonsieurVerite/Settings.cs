@@ -5,7 +5,7 @@ using MonsieurVerite.ViewModels;
 
 namespace MonsieurVerite;
 
-public sealed class Settings
+public sealed class Settings : IJsonOnDeserializing
 {
     private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
 
@@ -43,6 +43,12 @@ public sealed class Settings
 
     public RunOptions Options { get; set; } = new();
 
+    /// <summary>The defaults the saved encode options were chosen under.</summary>
+    public string? EncodeDefaults { get; set; } = RunOptions.EncodeDefaults;
+
+    // The initializer above would otherwise give a file saved without a fingerprint the current one.
+    void IJsonOnDeserializing.OnDeserializing() => EncodeDefaults = null;
+
     [JsonIgnore] public string EffectiveEnginePath => EnginePath ?? DefaultEnginePath;
 
     /// <summary>Where keys.json is, and where a relative output folder belongs.</summary>
@@ -76,12 +82,27 @@ public sealed class Settings
         try
         {
             var text = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<Settings>(text, SerializerOptions) ?? new Settings();
+            var settings = JsonSerializer.Deserialize<Settings>(text, SerializerOptions) ?? new Settings();
+            settings.DropOldEncodeOptions();
+            return settings;
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
             return new Settings { loadFailure = (path, e.Message) };
         }
+    }
+
+    private void DropOldEncodeOptions()
+    {
+        if (EncodeDefaults == RunOptions.EncodeDefaults)
+        {
+            return;
+        }
+
+        Options.Crf = null;
+        Options.Preset = null;
+        Options.X265Params = null;
+        EncodeDefaults = RunOptions.EncodeDefaults;
     }
 
     public void Save() => Save(FilePath);

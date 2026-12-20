@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,17 +12,33 @@ public sealed partial class RunOptions : ObservableObject
     public const string X265Tuning =
         "keyint=300:min-keyint=30:no-open-gop=1:aq-mode=3:aq-strength=1.0:qcomp=0.6:cbqpoffs=-2:crqpoffs=-2:no-cutree=1:psy-rd=2.0:psy-rdoq=1.7:no-strong-intra-smoothing=1:deblock=-2,-2:no-sao=1";
 
-    public const string X265Effort = "ref=6:bframes=8:lookahead-slices=0:rd=4:max-merge=5:tskip=1";
+    public const string X265Effort =
+        "ctu=32:ref=5:bframes=8:lookahead-slices=0:rd=4:max-merge=5:rskip=0:b-intra=1:subme=4:no-limit-modes=1:tu-intra-depth=2:tu-inter-depth=2";
 
     public const double DefaultCrf = 13;
 
-    public const string DefaultPreset = "slower";
+    public const string DefaultPreset = "slow";
 
     public static IReadOnlyList<string> X265EffortPresets { get; } =
         ["slow", "slower", "veryslow", "placebo"];
 
     public static string DefaultX265ParamsFor(string preset) =>
         X265EffortPresets.Contains(preset) ? $"{X265Tuning}:{X265Effort}" : X265Tuning;
+
+    /// <summary>
+    /// Changes whenever any of the encode defaults above does, and an install that saved its options
+    /// under other defaults then drops them (see <see cref="Settings" />).
+    /// </summary>
+    public static string EncodeDefaults { get; } = FingerprintDefaults();
+
+    private static string FingerprintDefaults()
+    {
+        var crf = DefaultCrf.ToString(CultureInfo.InvariantCulture);
+        var presets = string.Join(',', X265EffortPresets);
+        var defaults = string.Join('|', DefaultPreset, crf, X265Tuning, X265Effort, presets);
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(defaults));
+        return Convert.ToHexString(hash)[..16];
+    }
 
     public static IReadOnlyList<Language> AudioLanguages { get; } =
     [

@@ -48,10 +48,10 @@ public class RunOptionsTests(ITestOutputHelper output)
         Assert.Null(options.Preset);
 
         options.EffectiveCrf = 16;
-        options.EffectivePreset = "slow";
+        options.EffectivePreset = "slower";
         var loaded = JsonSerializer.Deserialize<RunOptions>(JsonSerializer.Serialize(options))!;
         Assert.Equal(16, loaded.Crf);
-        Assert.Equal("slow", loaded.Preset);
+        Assert.Equal("slower", loaded.Preset);
 
         var old = JsonSerializer.Deserialize<RunOptions>($$"""{"Crf": {{RunOptions.DefaultCrf}}, "Preset": "{{RunOptions.DefaultPreset}}"}""")!;
         Assert.Null(old.Crf);
