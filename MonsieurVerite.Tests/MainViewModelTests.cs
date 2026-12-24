@@ -111,13 +111,14 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         var settings = new Settings
         {
             EnginePath = Scratch.File("charlotte-cli.exe"),
-            SourceDirectory = folder,
+            SourceDirectories = [folder],
         };
         var viewModel = new MainViewModel(null, settings);
         var shown = DeclineMessages(viewModel);
         var windowShown = new TaskCompletionSource();
 
         var startup = viewModel.StartupAsync(windowShown.Task);
+        Assert.True(SpinWait.SpinUntil(() => viewModel.Items.Count > 0, TimeSpan.FromSeconds(30)));
         Assert.Equal("a.usm", Assert.Single(viewModel.Items).FileName);
         Assert.Empty(shown);
 
@@ -406,10 +407,89 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         var viewModel = NewViewModel(null);
         var kept = Add(viewModel, "a.usm");
 
-        await viewModel.LoadSourceAsync(Scratch.File("missing"));
+        await viewModel.LoadSourcesAsync([Scratch.File("missing")]);
 
         Assert.Same(kept, Assert.Single(viewModel.Items));
         Assert.Contains(viewModel.Log, line => line.Text.Contains("Could not read", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task OpeningFoldersReplacesTheQueueWithEveryCutsceneBelowThem()
+    {
+        var viewModel = NewViewModel(null);
+        Add(viewModel, "old.usm");
+        Write("7.1", "a.usm");
+        Write("7.2", "b.usm");
+        Write("7.2", "deeper", "still", "c.usm");
+        Write("7.2", "notes.txt");
+        Write("7.3", "d.usm");
+        string[] folders = [Scratch.File("7.1"), Scratch.File("7.2")];
+        viewModel.PickFolders = _ => folders;
+
+        await viewModel.OpenFolderCommand.ExecuteAsync(null);
+
+        Assert.Equal(["a.usm", "b.usm", "c.usm"], viewModel.Items.Select(item => item.FileName));
+        Assert.Equal(folders, viewModel.SourceDirectories);
+    }
+
+    [Fact]
+    public async Task AFolderThatIsGoneDoesNotStopTheOthers()
+    {
+        var viewModel = NewViewModel(null);
+        Write("7.1", "a.usm");
+        string[] folders = [Scratch.File("missing"), Scratch.File("7.1")];
+
+        await viewModel.LoadSourcesAsync(folders);
+
+        Assert.Equal("a.usm", Assert.Single(viewModel.Items).FileName);
+        Assert.Equal(folders, viewModel.SourceDirectories);
+        Assert.Contains(viewModel.Log, line => line.Text.Contains("Could not read", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task DroppedFoldersAreTheOnesTheNextStartOpens()
+    {
+        var viewModel = NewViewModel(null);
+        Write("USM", "7.1", "a.usm");
+
+        await viewModel.AddFilesAsync([Scratch.File("USM")]);
+
+        Assert.Equal("a.usm", Assert.Single(viewModel.Items).FileName);
+        Assert.Equal([Scratch.File("USM")], viewModel.SourceDirectories);
+    }
+
+    [Fact]
+    public async Task AScanLocksTheQueueAndCancellingItKeepsTheOldOne()
+    {
+        var viewModel = NewViewModel();
+        var kept = Add(viewModel, "old.usm");
+        Write("7.1", "a.usm");
+        var locked = false;
+        // Cancelled on the notification, because a scan this small would be over before a later call.
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.IsScanning) && viewModel.IsScanning)
+            {
+                locked = !viewModel.StartCommand.CanExecute(null)
+                         && !viewModel.OpenFolderCommand.CanExecute(null);
+                viewModel.CancelCommand.Execute(null);
+            }
+        };
+
+        await viewModel.LoadSourcesAsync([Scratch.File("7.1")]);
+
+        Assert.True(locked);
+        Assert.Same(kept, Assert.Single(viewModel.Items));
+        Assert.Empty(viewModel.SourceDirectories);
+        Assert.True(viewModel.IsIdle);
+        Assert.False(viewModel.CanForceStop);
+    }
+
+    private void Write(params string[] parts)
+    {
+        var path = Scratch.File(Path.Combine(parts));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "");
     }
 
     [Fact]
@@ -418,6 +498,10 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         var viewModel = NewViewModel(null);
         var one = Scratch.File("one");
         var two = Scratch.File("two");
+        Write("one", "a.usm");
+        Write("one", "notes.txt");
+        Write("two", "a.usm");
+        Write("two", "B.USM");
 
         await viewModel.AddFilesAsync([
             Path.Combine(one, "a.usm"),
@@ -427,12 +511,12 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         ]);
 
         Assert.Equal(["a.usm", "B.USM"], viewModel.Items.Select(item => item.FileName));
-        Assert.Equal(one, viewModel.SourceDirectory);
+        Assert.Equal([one], viewModel.SourceDirectories);
         Assert.Contains(viewModel.Log, line => line.Text.Contains("already in the queue", StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task TheEngineStartsInTheFolderHoldingMostFilesAndGetsThemAsBareNames()
+    public async Task TheEngineStartsInTheFolderHoldingMostFilesAndGetsPathsRelativeToIt()
     {
         var engine = FakeEngine(
             """@echo %CD%>"%~dp0folder.txt" """,
@@ -441,15 +525,14 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         viewModel.OutputDirectory = "out";
         Directory.CreateDirectory(Scratch.File("usm"));
         Add(viewModel, "a.usm");
-        var elsewhere = new QueueItem(Scratch.File(Path.Combine("other", "b.usm")));
-        viewModel.Items.Add(elsewhere);
+        viewModel.Items.Add(new QueueItem(Scratch.File(Path.Combine("other", "b.usm"))));
         Add(viewModel, "c.usm");
 
         await viewModel.StartCommand.ExecuteAsync(null);
 
         var arguments = File.ReadAllText(Scratch.File("arguments.txt")).Trim();
         Assert.Equal(Scratch.File("usm"), File.ReadAllText(Scratch.File("folder.txt")).Trim());
-        Assert.EndsWith($" a.usm {elsewhere.FullPath} c.usm", arguments);
+        Assert.EndsWith(@" a.usm ..\other\b.usm c.usm", arguments);
         Assert.Contains($"--output {Scratch.File("out")} ", arguments);
     }
 
@@ -480,7 +563,7 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         }
 
         var viewModel = NewViewModel(engine);
-        await viewModel.LoadSourceAsync(folder).WaitAsync(TimeSpan.FromMinutes(3));
+        await viewModel.LoadSourcesAsync([folder]).WaitAsync(TimeSpan.FromMinutes(3));
 
         Assert.NotEmpty(viewModel.Items);
         Assert.False(viewModel.IsRunning);

@@ -14,7 +14,13 @@ public sealed class Settings : IJsonOnDeserializing
 
     private static string FilePath => Path.Combine(AppContext.BaseDirectory, "settings.json");
 
-    public string? SourceDirectory { get; set; }
+    public IReadOnlyList<string> SourceDirectories { get; set; } = [];
+
+    /// <summary>The one folder in a file saved before several could be opened. Never written.</summary>
+    public string? SourceDirectory
+    {
+        set => SourceDirectories = string.IsNullOrEmpty(value) ? [] : [value];
+    }
 
     public string? OutputDirectory { get; set; }
 

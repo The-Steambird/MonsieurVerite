@@ -37,7 +37,8 @@ public partial class MainWindow : Window
         viewModel = new MainViewModel(settings.ResolveEngine(), settings)
         {
             IsUpdated = updated,
-            PickFolder = PickFolder,
+            PickFolder = initial => PickFolders(initial, multiselect: false)?[0],
+            PickFolders = initial => PickFolders(initial, multiselect: true),
             PickFiles = PickFiles,
             ShowSettings = ShowSettings,
             PromptKey = PromptKey,
@@ -153,15 +154,15 @@ public partial class MainWindow : Window
 
     private void More_Click(object sender, RoutedEventArgs e) => MoreMenu.IsOpen = true;
 
-    private string? PickFolder(string initial)
+    private string[]? PickFolders(string initial, bool multiselect)
     {
-        var dialog = new OpenFolderDialog();
+        var dialog = new OpenFolderDialog { Multiselect = multiselect };
         if (Directory.Exists(initial))
         {
             dialog.InitialDirectory = initial;
         }
 
-        return dialog.ShowDialog(this) == true ? dialog.FolderName : null;
+        return dialog.ShowDialog(this) == true ? dialog.FolderNames : null;
     }
 
     private string[]? PickFiles(string initial)
@@ -273,7 +274,7 @@ public partial class MainWindow : Window
     }
 
     private bool CanAccept(DragEventArgs e) =>
-        !viewModel.IsRunning && e.Data.GetDataPresent(DataFormats.FileDrop);
+        viewModel.IsIdle && e.Data.GetDataPresent(DataFormats.FileDrop);
 
     private void Window_DragEnter(object sender, DragEventArgs e)
     {
@@ -311,7 +312,7 @@ public partial class MainWindow : Window
         e.Handled = true;
         dragDepth = 0;
         Fade(DropOverlay, false);
-        if (viewModel.IsRunning
+        if (viewModel.IsBusy
             || e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } dropped)
         {
             return;

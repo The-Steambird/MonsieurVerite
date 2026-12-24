@@ -148,7 +148,7 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+            <DataTrigger Binding="{Binding IsBusy}" Value="True">
                 <DataTrigger.EnterActions>
                     <BeginStoryboard x:Name="Sweep">
                         <Storyboard>
@@ -181,6 +181,10 @@
         <Style.Triggers>
             <DataTrigger Binding="{Binding Items.Count}" Value="0">
                 <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <!-- Startup reopens the last folders, and the hint would flash before their rows. -->
+            <DataTrigger Binding="{Binding IsScanning}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

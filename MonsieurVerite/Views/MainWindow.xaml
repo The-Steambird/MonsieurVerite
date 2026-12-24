@@ -312,7 +312,7 @@
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -334,7 +334,7 @@
                             <Style TargetType="StackPanel">
                                 <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
                                         <Setter Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                 </Style.Triggers>

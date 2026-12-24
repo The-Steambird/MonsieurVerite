@@ -20,7 +20,7 @@ public class SettingsTests : IDisposable
         var engine = scratch.File(Path.Combine("charlotte", "charlotte-cli.exe"));
         var saved = new Settings
         {
-            SourceDirectory = scratch.File("usm"),
+            SourceDirectories = [scratch.File("7.1"), scratch.File("7.2")],
             OutputDirectory = scratch.File("out"),
             EnginePath = engine,
         };
@@ -34,7 +34,7 @@ public class SettingsTests : IDisposable
 
         var loaded = Settings.Load(path);
 
-        Assert.Equal(saved.SourceDirectory, loaded.SourceDirectory);
+        Assert.Equal(saved.SourceDirectories, loaded.SourceDirectories);
         Assert.Equal(saved.OutputDirectory, loaded.OutputDirectory);
         Assert.Equal(engine, loaded.EnginePath);
         Assert.Equal(scratch.File(Path.Combine("charlotte", "recovered_keys.json")), loaded.RecoveredKeysPath);
@@ -55,6 +55,21 @@ public class SettingsTests : IDisposable
         Assert.Null(loaded.Options.X265Params);
         Assert.Equal("en", loaded.Options.DefaultAudio);
         Assert.Equal(RunOptions.EncodeDefaults, loaded.EncodeDefaults);
+    }
+
+    [Theory]
+    [InlineData("""{"SourceDirectory": "C:\\USM\\7.0"}""", new[] { @"C:\USM\7.0" })]
+    [InlineData("""{"SourceDirectory": ""}""", new string[0])]
+    public void AFileFromBeforeSeveralFoldersCouldBeOpenedKeepsItsFolder(string saved, string[] folders)
+    {
+        var path = scratch.File("settings.json");
+        File.WriteAllText(path, saved);
+
+        var loaded = Settings.Load(path);
+        Assert.Equal(folders, loaded.SourceDirectories);
+
+        loaded.Save(path);
+        Assert.DoesNotContain("\"SourceDirectory\"", File.ReadAllText(path), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -79,7 +94,7 @@ public class SettingsTests : IDisposable
     {
         var loaded = Settings.Load(scratch.File("settings.json"));
 
-        Assert.Null(loaded.SourceDirectory);
+        Assert.Empty(loaded.SourceDirectories);
         Assert.Equal("ja", loaded.Options.DefaultAudio);
         Assert.True(loaded.Options.SkipExisting);
         Assert.True(loaded.CheckForUpdatesOnStartup);

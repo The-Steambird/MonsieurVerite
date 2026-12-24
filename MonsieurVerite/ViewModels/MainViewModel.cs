@@ -11,15 +11,20 @@ namespace MonsieurVerite.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     private const int LogCapacity = 2000;
+
+    // The options skip unreadable, hidden and system folders by default, the recycle bin included.
+    private static readonly EnumerationOptions WithSubfolders = new() { RecurseSubdirectories = true };
+
     private readonly Settings settings;
     private EngineRun? run;
+    private CancellationTokenSource? scan;
 
     public MainViewModel(string? engine, Settings settings)
     {
         this.settings = settings;
         Engine = engine;
 
-        SourceDirectory = settings.SourceDirectory ?? "";
+        SourceDirectories = settings.SourceDirectories;
         OutputDirectory = settings.OutputDirectory ?? Path.Combine(settings.EngineFolder, "output");
         IsLogOpen = true;
 
@@ -45,6 +50,8 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<LogLine> Log { get; } = [];
 
     public Func<string, string?>? PickFolder { get; set; }
+
+    public Func<string, IReadOnlyList<string>?>? PickFolders { get; set; }
 
     public Func<string, IReadOnlyList<string>?>? PickFiles { get; set; }
 
@@ -77,13 +84,25 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Null until the engine has run once, because only session_start carries it.</summary>
     public string? EngineVersion { get; internal set; }
 
-    [ObservableProperty] public partial string SourceDirectory { get; set; }
+    /// <summary>The folders the next start opens again.</summary>
+    public IReadOnlyList<string> SourceDirectories { get; private set; }
+
+    private string PickerFolder => SourceDirectories.Count > 0 ? SourceDirectories[0] : "";
 
     [ObservableProperty] public partial string OutputDirectory { get; set; }
 
-    [ObservableProperty] public partial bool IsRunning { get; internal set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy))]
+    public partial bool IsRunning { get; internal set; }
 
-    public bool IsIdle => !IsRunning;
+    /// <summary>Folders are being searched for cutscenes, before any engine run.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy))]
+    public partial bool IsScanning { get; private set; }
+
+    public bool IsBusy => IsRunning || IsScanning;
+
+    public bool IsIdle => !IsBusy;
 
     /// <summary>An engine run was asked to cancel, and a second press kills it.</summary>
     [ObservableProperty]
@@ -108,7 +127,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    public bool CanRunEngine => HasEngine && !IsRunning;
+    public bool CanRunEngine => HasEngine && IsIdle;
 
     public TaskbarItemProgressState TaskbarState
     {
@@ -159,28 +178,103 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    public async Task LoadSourceAsync(string directory)
+    public async Task LoadSourcesAsync(IReadOnlyList<string> folders)
     {
-        if (ListCutscenes(directory) is not { } paths)
+        if (await FindCutscenesAsync(folders).ConfigureAwait(true) is not { } files)
         {
             return;
         }
 
-        SourceDirectory = directory;
+        SourceDirectories = folders;
         Items.Clear();
-        await AddFilesAsync(paths).ConfigureAwait(true);
+        await QueueAsync(files).ConfigureAwait(true);
     }
 
-    public async Task AddFilesAsync(IEnumerable<string> paths)
+    public async Task AddFilesAsync(IReadOnlyList<string> paths)
     {
-        var added = new List<QueueItem>();
-        foreach (var path in paths.SelectMany(Expand))
+        if (await FindCutscenesAsync(paths).ConfigureAwait(true) is not { Count: > 0 } files)
         {
-            if (!string.Equals(Path.GetExtension(path), ".usm", StringComparison.OrdinalIgnoreCase))
+            return;
+        }
+
+        if (SourceDirectories.Count == 0)
+        {
+            var folders = paths.Where(Directory.Exists).ToList();
+            SourceDirectories = folders.Count > 0 ? folders : [Path.GetDirectoryName(files[0]) ?? ""];
+        }
+
+        await QueueAsync(files).ConfigureAwait(true);
+    }
+
+    /// <summary>Null when the scan was cancelled or none of the paths could be read.</summary>
+    private async Task<List<string>?> FindCutscenesAsync(IReadOnlyList<string> paths)
+    {
+        using var source = new CancellationTokenSource();
+        var stop = source.Token;
+        scan = source;
+        IsScanning = true;
+        try
+        {
+            var files = new List<string>();
+            var anyRead = false;
+            foreach (var path in paths)
             {
-                continue;
+                try
+                {
+                    var found = await Task.Run(() => ListCutscenes(path, stop), stop).ConfigureAwait(true);
+                    files.AddRange(found);
+                    anyRead = true;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    AppendLog(Strings.FOLDER_UNREADABLE_LOG(path, e.Message), warning: true);
+                }
             }
 
+            return anyRead ? files : null;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        finally
+        {
+            scan = null;
+            IsScanning = false;
+        }
+    }
+
+    private static List<string> ListCutscenes(string path, CancellationToken stop)
+    {
+        if (File.Exists(path))
+        {
+            return IsCutscene(path) ? [path] : [];
+        }
+
+        // Every file is listed because a *.usm pattern would return nothing, and so never reach the
+        // cancel check, while it walks a drive with no cutscenes.
+        var cutscenes = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(path, "*", WithSubfolders))
+        {
+            stop.ThrowIfCancellationRequested();
+            if (IsCutscene(file))
+            {
+                cutscenes.Add(file);
+            }
+        }
+
+        cutscenes.Sort();
+        return cutscenes;
+    }
+
+    private static bool IsCutscene(string path) =>
+        string.Equals(Path.GetExtension(path), ".usm", StringComparison.OrdinalIgnoreCase);
+
+    private async Task QueueAsync(List<string> paths)
+    {
+        var added = new List<QueueItem>();
+        foreach (var path in paths)
+        {
             var fileName = Path.GetFileName(path);
             if (Items.Find(fileName) is not null)
             {
@@ -193,52 +287,19 @@ public sealed partial class MainViewModel : ObservableObject
             added.Add(item);
         }
 
-        if (added.Count == 0)
-        {
-            return;
-        }
-
-        if (SourceDirectory.Length == 0)
-        {
-            SourceDirectory = Path.GetDirectoryName(added[0].FullPath) ?? "";
-        }
-
-        if (HasEngine)
+        if (added.Count > 0 && HasEngine)
         {
             var (folder, files) = EngineFiles(added);
             await RunEngineAsync(["--probe", .. files], jobs: [], folder).ConfigureAwait(true);
         }
     }
 
-    private IEnumerable<string> Expand(string path)
-    {
-        if (!Directory.Exists(path))
-        {
-            return [path];
-        }
-
-        return ListCutscenes(path) ?? [];
-    }
-
-    private List<string>? ListCutscenes(string directory)
-    {
-        try
-        {
-            return Directory.EnumerateFiles(directory, "*.usm").Order().ToList();
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            AppendLog(Strings.FOLDER_UNREADABLE_LOG(directory, e.Message), warning: true);
-            return null;
-        }
-    }
-
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task OpenFolderAsync()
     {
-        if (PickFolder?.Invoke(SourceDirectory) is { } folder)
+        if (PickFolders?.Invoke(PickerFolder) is { } folders)
         {
-            await LoadSourceAsync(folder).ConfigureAwait(true);
+            await LoadSourcesAsync(folders).ConfigureAwait(true);
         }
     }
 
@@ -247,7 +308,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (GameInstall.CutsceneFolder() is { } folder)
         {
-            await LoadSourceAsync(folder).ConfigureAwait(true);
+            await LoadSourcesAsync([folder]).ConfigureAwait(true);
         }
         else
         {
@@ -258,7 +319,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task BrowseFilesAsync()
     {
-        if (PickFiles?.Invoke(SourceDirectory) is { } files)
+        if (PickFiles?.Invoke(PickerFolder) is { } files)
         {
             await AddFilesAsync(files).ConfigureAwait(true);
         }
@@ -326,7 +387,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void SaveSettings()
     {
-        settings.SourceDirectory = SourceDirectory;
+        settings.SourceDirectories = SourceDirectories;
         settings.OutputDirectory = OutputDirectory;
         try
         {
@@ -532,7 +593,11 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanCancel))]
     private void Cancel()
     {
-        if (!CanForceStop)
+        if (scan is not null)
+        {
+            scan.Cancel();
+        }
+        else if (!CanForceStop)
         {
             run?.Cancel();
             CanForceStop = true;
@@ -544,20 +609,20 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private bool CanCancel() => IsRunning && !IsStopping;
+    private bool CanCancel() => IsBusy && !IsStopping;
 
     [RelayCommand(CanExecute = nameof(CanSkip))]
     private void Skip() => run?.Skip();
 
     private bool CanSkip() => run is { OpensJobs: true };
 
-    // The folder loads before the first frame to keep the empty queue from flashing. The dialogs
-    // wait for the window, because one opened earlier would appear alone on the desktop.
+    // The folders load without waiting for the window. The dialogs do wait for it, because one
+    // opened earlier would appear alone on the desktop.
     public async Task StartupAsync(Task windowShown)
     {
-        if (Directory.Exists(SourceDirectory))
+        if (SourceDirectories.Any(Directory.Exists))
         {
-            await LoadSourceAsync(SourceDirectory).ConfigureAwait(true);
+            await LoadSourcesAsync(SourceDirectories).ConfigureAwait(true);
         }
 
         await windowShown.ConfigureAwait(true);
@@ -633,7 +698,8 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     // Windows caps a command line at 32,767 characters, and the game's cutscenes overrun it as full
-    // paths. The engine starts in the folder holding most of the files and gets those as bare names.
+    // paths. The engine starts in the folder holding most of the files and gets every path relative
+    // to it. A file on another drive keeps its full path.
     private static (string? Folder, List<string> Files) EngineFiles(IReadOnlyList<QueueItem> items)
     {
         var folder = items
@@ -644,15 +710,7 @@ public sealed partial class MainViewModel : ObservableObject
             return (null, [.. items.Select(item => item.FullPath)]);
         }
 
-        var files = new List<string>();
-        foreach (var item in items)
-        {
-            var inFolder = string.Equals(Path.GetDirectoryName(item.FullPath), folder,
-                StringComparison.OrdinalIgnoreCase);
-            files.Add(inFolder ? item.FileName : item.FullPath);
-        }
-
-        return (folder, files);
+        return (folder, [.. items.Select(item => Path.GetRelativePath(folder, item.FullPath))]);
     }
 
     /// <summary>This is the one owner of <see cref="IsRunning"/> and the current run.</summary>
@@ -714,6 +772,8 @@ public sealed partial class MainViewModel : ObservableObject
         RefreshCommands();
         RefreshTaskbar();
     }
+
+    partial void OnIsScanningChanged(bool value) => RefreshCommands();
 
     partial void OnIsStoppingChanged(bool value) => RefreshCommands();
 
