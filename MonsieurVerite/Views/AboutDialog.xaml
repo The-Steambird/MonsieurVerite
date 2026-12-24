@@ -70,12 +70,12 @@
                     <Hyperlink NavigateUri="https://github.com/The-Steambird/charlotte">GitHub</Hyperlink>
                     <Run Foreground="{StaticResource FaintBrush}"> · </Run>
                     <Hyperlink NavigateUri="https://github.com/The-Steambird/charlotte/issues">
-                        <Run Text="{Binding Path=(local:Strings.REPORT_ISSUE)}" />
+                        <Run Text="{Binding Path=(local:Strings.REPORT_ISSUE), Mode=OneWay}" />
                     </Hyperlink>
                     <Run Foreground="{StaticResource FaintBrush}"> · </Run>
                     <Hyperlink
                         NavigateUri="https://github.com/The-Steambird/charlotte/blob/master/LICENSE">
-                        <Run Text="{Binding Path=(local:Strings.LICENSE)}" />
+                        <Run Text="{Binding Path=(local:Strings.LICENSE), Mode=OneWay}" />
                     </Hyperlink>
                 </TextBlock>
                 <Button Content="{Binding Path=(local:Strings.OK)}" Style="{StaticResource PrimaryButton}"

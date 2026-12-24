@@ -41,7 +41,7 @@
                         Content="{Binding Path=(local:Strings.OK)}" IsDefault="True" IsCancel="True" />
                 <TextBlock VerticalAlignment="Center">
                     <Hyperlink x:Name="PageLink">
-                        <Run Text="{Binding Path=(local:Strings.VIEW_ON_GITHUB)}" />
+                        <Run Text="{Binding Path=(local:Strings.VIEW_ON_GITHUB), Mode=OneWay}" />
                     </Hyperlink>
                 </TextBlock>
             </DockPanel>

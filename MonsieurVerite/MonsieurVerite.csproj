@@ -58,12 +58,15 @@
     </ItemGroup>
 
     <Target Name="VersionFromGitTag" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '1.0.0'">
-        <Exec Command="git describe --tags --abbrev=0 --match &quot;[0-9]*&quot;" ConsoleToMSBuild="true" IgnoreExitCode="true"
+        <!-- A release that changes only the engine tags the same commit here again, and git describe
+             can then return the older tag. Exec runs a batch file, where %% stands for one %. -->
+        <Exec Command="git for-each-ref --count=1 --merged=HEAD --sort=-version:refname --format=%25%25(refname:short) &quot;refs/tags/[0-9]*&quot;"
+              ConsoleToMSBuild="true" IgnoreExitCode="true"
               StandardOutputImportance="low" StandardErrorImportance="low">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitTag" />
             <Output TaskParameter="ExitCode" PropertyName="GitExitCode" />
         </Exec>
-        <PropertyGroup Condition="'$(GitExitCode)' == '0'">
+        <PropertyGroup Condition="'$(GitExitCode)' == '0' and '$(GitTag)' != ''">
             <Version>$(GitTag)</Version>
         </PropertyGroup>
     </Target>

@@ -60,7 +60,7 @@
                 </StackPanel>
                 <TextBlock x:Name="NotesLinkText" VerticalAlignment="Center" Visibility="Collapsed">
                     <Hyperlink x:Name="NotesLink">
-                        <Run Text="{Binding Path=(local:Strings.VIEW_ON_GITHUB)}" />
+                        <Run Text="{Binding Path=(local:Strings.VIEW_ON_GITHUB), Mode=OneWay}" />
                     </Hyperlink>
                 </TextBlock>
             </DockPanel>

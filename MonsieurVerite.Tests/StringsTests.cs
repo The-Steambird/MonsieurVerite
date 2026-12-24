@@ -38,7 +38,7 @@ public class StringsTests
         var names = Regex.Matches(xaml, @"local:Strings\.(\w+)")
             .Select(match => match.Groups[1].Value)
             .ToList();
-        var bindings = Regex.Matches(xaml, @"\{Binding Path=\(local:Strings\.\w+\)\}");
+        var bindings = Regex.Matches(xaml, @"\{Binding Path=\(local:Strings\.\w+\)(, Mode=OneWay)?\}");
 
         Assert.NotEmpty(names);
         Assert.Equal(names.Count, bindings.Count);
