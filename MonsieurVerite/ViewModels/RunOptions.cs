@@ -13,7 +13,7 @@ public sealed partial class RunOptions : ObservableObject
         "keyint=300:min-keyint=30:no-open-gop=1:aq-mode=3:aq-strength=1.0:qcomp=0.6:cbqpoffs=-2:crqpoffs=-2:no-cutree=1:psy-rd=2.0:psy-rdoq=1.7:no-strong-intra-smoothing=1:deblock=-2,-2:no-sao=1";
 
     public const string X265Effort =
-        "ctu=32:ref=5:bframes=8:lookahead-slices=0:rd=4:max-merge=5:rskip=0:b-intra=1:subme=4:no-limit-modes=1:tu-intra-depth=2:tu-inter-depth=2";
+        "ctu=32:ref=5:bframes=8:b-pyramid=1:no-mcstf=1:lookahead-slices=0:rd=4:max-merge=5:rskip=0:b-intra=1:subme=4:no-limit-modes=1:tu-intra-depth=2:tu-inter-depth=2";
 
     public const double DefaultCrf = 13;
 

@@ -11,8 +11,8 @@ public static class Updater
 {
     public static void DeleteStaleFiles(string appDirectory)
     {
-        // Only the top level is swept, because the bundle is flat and the app folder also holds the
-        // user's output and subtitle cache.
+        // Only the top level is swept, because the engine clears its own bin folder and the rest is
+        // the user's output and subtitle cache.
         foreach (var stale in Directory.EnumerateFiles(appDirectory, "*.old"))
         {
             try
