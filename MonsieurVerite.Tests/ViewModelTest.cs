@@ -13,9 +13,14 @@ public abstract class ViewModelTest : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    // Pointing the engine path into the scratch folder puts recovered_keys.json there too.
+    // Pointing the engine path into the scratch folder puts recovered_keys.json there too. The font
+    // warning is off because a machine without the game would show it on every start.
     protected MainViewModel NewViewModel(string? engine) =>
-        new(engine, new Settings { EnginePath = Scratch.File("charlotte-cli.exe") });
+        new(engine, new Settings
+        {
+            EnginePath = Scratch.File("charlotte-cli.exe"),
+            WarnAboutMissingFonts = false,
+        });
 
     protected MainViewModel NewViewModel() =>
         NewViewModel(Scratch.File("charlotte-cli.exe"));

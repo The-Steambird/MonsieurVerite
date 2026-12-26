@@ -68,7 +68,18 @@ public partial class MessageDialog : DialogWindow
             dialog.NotesLinkText.Visibility = Visibility.Visible;
         }
 
-        return dialog.ShowDialog() == true;
+        if (message.HideFromNowOn is not null)
+        {
+            dialog.HideCheck.Visibility = Visibility.Visible;
+        }
+
+        var accepted = dialog.ShowDialog() == true;
+        if (dialog.HideCheck.IsChecked == true)
+        {
+            message.HideFromNowOn?.Invoke();
+        }
+
+        return accepted;
     }
 
     private void Primary_Click(object sender, RoutedEventArgs e) => DialogResult = true;

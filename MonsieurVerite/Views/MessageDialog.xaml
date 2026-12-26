@@ -58,6 +58,9 @@
                             IsCancel="True"
                             Margin="8,0,0,0" Visibility="Collapsed" />
                 </StackPanel>
+                <CheckBox x:Name="HideCheck" Style="{StaticResource OptionCheck}" Margin="0"
+                          VerticalAlignment="Center" Visibility="Collapsed"
+                          Content="{Binding Path=(local:Strings.DONT_SHOW_AGAIN)}" />
                 <TextBlock x:Name="NotesLinkText" VerticalAlignment="Center" Visibility="Collapsed">
                     <Hyperlink x:Name="NotesLink">
                         <Run Text="{Binding Path=(local:Strings.VIEW_ON_GITHUB), Mode=OneWay}" />

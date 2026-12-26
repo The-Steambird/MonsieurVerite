@@ -15,6 +15,8 @@ public sealed partial class MainViewModel : ObservableObject
     // The options skip unreadable, hidden and system folders by default, the recycle bin included.
     private static readonly EnumerationOptions WithSubfolders = new() { RecurseSubdirectories = true };
 
+    private static readonly string[] GameFonts = ["ja-jp.ttf", "zh-cn.ttf"];
+
     private readonly Settings settings;
     private EngineRun? run;
     private CancellationTokenSource? scan;
@@ -72,7 +74,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public Action? FlashWindow { get; set; }
 
+    public Func<string?> FindGameFonts { get; init; } = GameInstall.FontFolder;
+
     public string RecoveredKeysPath => settings.RecoveredKeysPath;
+
+    private string EngineFontFolder => Path.Combine(settings.EngineFolder, "font");
 
     [ObservableProperty] public partial string? Engine { get; private set; }
 
@@ -551,6 +557,11 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (settings.WarnAboutMissingFonts && !HasGameFonts() && !AcceptMissingFonts())
+        {
+            return;
+        }
+
         foreach (var item in targets)
         {
             item.MarkQueued();
@@ -565,6 +576,26 @@ public sealed partial class MainViewModel : ObservableObject
             ["--output", output, .. settings.Options.ToArguments(), .. extraArguments, .. files],
             targets,
             folder).ConfigureAwait(true);
+    }
+
+    // The engine looks in the same two places, and copies what it finds in the game to its own folder.
+    private bool HasGameFonts()
+    {
+        string?[] folders = [EngineFontFolder, FindGameFonts()];
+        return GameFonts.All(font =>
+            folders.Any(folder => folder is not null && File.Exists(Path.Combine(folder, font))));
+    }
+
+    private bool AcceptMissingFonts()
+    {
+        var question = new Message(
+            Strings.FONTS_MISSING_TITLE,
+            Strings.FONTS_MISSING_MESSAGE,
+            Strings.CONTINUE,
+            Strings.CANCEL,
+            Detail: Strings.FONTS_MISSING_DETAIL(GameInstall.UsualFontFolder, EngineFontFolder),
+            HideFromNowOn: () => settings.WarnAboutMissingFonts = false);
+        return ShowMessage?.Invoke(question) ?? true;
     }
 
     [RelayCommand(CanExecute = nameof(CanRecoverKeys))]
@@ -827,4 +858,4 @@ public sealed partial class MainViewModel : ObservableObject
 public sealed record Message(
     string Title, string Text, string? Primary = null, string? Secondary = null,
     string? Detail = null, string? Notes = null, string? NotesUrl = null,
-    (string Current, string Latest)? Versions = null);
+    (string Current, string Latest)? Versions = null, Action? HideFromNowOn = null);

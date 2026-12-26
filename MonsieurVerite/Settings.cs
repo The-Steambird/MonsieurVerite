@@ -38,6 +38,8 @@ public sealed class Settings : IJsonOnDeserializing
 
     public bool CheckForUpdatesOnStartup { get; set; } = true;
 
+    public bool WarnAboutMissingFonts { get; set; } = true;
+
     /// <summary>The capture dialog hides the keys keys.json already has.</summary>
     public bool CaptureNewKeysOnly { get; set; } = true;
 

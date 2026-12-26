@@ -536,6 +536,83 @@ public class MainViewModelTests(ITestOutputHelper output) : ViewModelTest
         Assert.Contains($"--output {Scratch.File("out")} ", arguments);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AStartWithoutTheGameFontsAsksFirst(bool accepted)
+    {
+        var viewModel = NewFontViewModel(new Settings(), gameFonts: null);
+        var shown = new List<Message>();
+        viewModel.ShowMessage = message =>
+        {
+            shown.Add(message);
+            return accepted;
+        };
+
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        var question = Assert.Single(shown);
+        Assert.Equal(Strings.FONTS_MISSING_TITLE, question.Title);
+        Assert.Contains(Scratch.File("font"), question.Detail, StringComparison.Ordinal);
+        Assert.Equal(accepted, File.Exists(Scratch.File("started.txt")));
+        Assert.Equal(ItemStatus.Pending, Assert.Single(viewModel.Items).Status);
+    }
+
+    [Fact]
+    public async Task TheFontQuestionStaysAwayOnceHidden()
+    {
+        var settings = new Settings();
+        var viewModel = NewFontViewModel(settings, gameFonts: null);
+        var asked = 0;
+        viewModel.ShowMessage = message =>
+        {
+            asked++;
+            message.HideFromNowOn!();
+            return true;
+        };
+
+        await viewModel.StartCommand.ExecuteAsync(null);
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, asked);
+        settings.Save(Scratch.File("settings.json"));
+        Assert.False(Settings.Load(Scratch.File("settings.json")).WarnAboutMissingFonts);
+    }
+
+    [Theory]
+    [InlineData(new[] { "ja-jp.ttf", "zh-cn.ttf" }, new string[0], false)]
+    [InlineData(new string[0], new[] { "ja-jp.ttf", "zh-cn.ttf" }, false)]
+    [InlineData(new[] { "ja-jp.ttf" }, new[] { "zh-cn.ttf" }, false)]
+    [InlineData(new[] { "ja-jp.ttf" }, new string[0], true)]
+    public async Task FontsCountFromTheEngineFolderAndTheGame(string[] local, string[] inGame, bool asks)
+    {
+        foreach (var name in local)
+        {
+            Write("font", name);
+        }
+
+        foreach (var name in inGame)
+        {
+            Write("game", name);
+        }
+
+        var viewModel = NewFontViewModel(new Settings(), Scratch.File("game"));
+        var shown = DeclineMessages(viewModel);
+
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.Equal(asks, shown.Count > 0);
+    }
+
+    private MainViewModel NewFontViewModel(Settings settings, string? gameFonts)
+    {
+        settings.EnginePath = Scratch.File("charlotte-cli.exe");
+        var engine = FakeEngine("""@echo started>"%~dp0started.txt" """);
+        var viewModel = new MainViewModel(engine, settings) { FindGameFonts = () => gameFonts };
+        Add(viewModel, "a.usm");
+        return viewModel;
+    }
+
     [Fact]
     public void AnUnreadableSettingsFileIsReportedInTheLog()
     {
