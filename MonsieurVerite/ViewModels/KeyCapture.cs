@@ -80,7 +80,7 @@ public sealed partial class KeyCapture : ObservableObject
     [ObservableProperty] public partial string Text { get; private set; }
 
     // The Start click's execution lasts the whole capture. Without concurrent executions the
-    // toolkit would disable the command while it runs and grey out Stop.
+    // toolkit would disable the command while it runs and gray out Stop.
     [RelayCommand(CanExecute = nameof(CanToggle), AllowConcurrentExecutions = true)]
     private async Task ToggleAsync()
     {

@@ -48,14 +48,14 @@ public class EngineClientTests(ITestOutputHelper output)
         var probe = Assert.IsType<ProbeEvent>(events.FirstOrDefault(e => e is ProbeEvent));
         Assert.Equal(Path.GetFileName(cutscene), probe.File);
 
-        var unrecognised = events.OfType<UnknownEvent>()
+        var unrecognized = events.OfType<UnknownEvent>()
             .Where(e => !string.IsNullOrEmpty(e.Type))
             .Select(e => e.Type)
             .Distinct()
             .ToList();
         Assert.True(
-            unrecognised.Count == 0,
-            $"Engine emitted event kinds this client does not handle: {string.Join(", ", unrecognised)}");
+            unrecognized.Count == 0,
+            $"Engine emitted event kinds this client does not handle: {string.Join(", ", unrecognized)}");
 
         // A malformed line lands as an UnknownEvent with no Type at all.
         Assert.DoesNotContain(events, e => e is UnknownEvent { Type: "" });

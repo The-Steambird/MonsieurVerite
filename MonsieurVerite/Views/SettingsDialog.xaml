@@ -8,7 +8,7 @@
                     xmlns:vm="clr-namespace:MonsieurVerite.ViewModels"
                     mc:Ignorable="d"
                     d:DataContext="{d:DesignInstance Type=vm:RunOptions}"
-                    Title="{Binding Path=(local:Strings.SETTINGS_TITLE)}" Width="600">
+                    Title="{Binding Path=(local:Strings.SETTINGS_TITLE)}" Width="640">
 
     <Grid>
         <StackPanel Style="{StaticResource DialogRoot}">
@@ -52,7 +52,7 @@
                           HorizontalAlignment="Left" DisplayMemberPath="Name" />
             </Grid>
 
-            <Grid Margin="0,0,0,10">
+            <Grid Margin="0,0,0,10" Grid.IsSharedSizeScope="True">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="24" />
@@ -68,7 +68,7 @@
                                Text="{Binding Path=(local:Strings.MKV_SECTION)}" />
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="DropdownLabels" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
@@ -140,6 +140,23 @@
                               Content="{Binding Path=(local:Strings.EFFECT_CARDS)}"
                               IsChecked="{Binding EffectCards}"
                               ToolTip="{Binding Path=(local:Strings.EFFECT_CARDS_TIP)}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="DropdownLabels" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="{Binding Path=(local:Strings.RESOLUTION)}"
+                                   Foreground="{StaticResource TextBrush}" FontSize="13"
+                                   ToolTip="{Binding Path=(local:Strings.RESOLUTION_TIP)}" />
+                        <ComboBox Grid.Column="1" Style="{StaticResource OptionCombo}"
+                                  Width="100"
+                                  HorizontalAlignment="Left"
+                                  ItemsSource="{x:Static vm:RunOptions.Resolutions}"
+                                  ItemStringFormat="{}{0}p"
+                                  SelectedItem="{Binding Resolution}"
+                                  ToolTip="{Binding Path=(local:Strings.RESOLUTION_TIP)}" />
+                    </Grid>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,10,0,0"

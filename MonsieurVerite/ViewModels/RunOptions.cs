@@ -69,6 +69,10 @@ public sealed partial class RunOptions : ObservableObject
 
     public static IReadOnlyList<string> AudioCodecs { get; } = ["flac", "opus"];
 
+    public const int SourceResolution = 1080;
+
+    public static IReadOnlyList<int> Resolutions { get; } = [SourceResolution, 1440, 2160];
+
     public static IReadOnlyList<string> Presets { get; } =
     [
         "ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower",
@@ -82,6 +86,7 @@ public sealed partial class RunOptions : ObservableObject
         AudioCodec = "flac";
         SkipExisting = true;
         EffectCards = true;
+        Resolution = SourceResolution;
     }
 
     [ObservableProperty] public partial string DefaultAudio { get; set; }
@@ -104,11 +109,18 @@ public sealed partial class RunOptions : ObservableObject
     [NotifyPropertyChangedFor(nameof(Reencodes))]
     public partial bool HardSub { get; set; }
 
+    [ObservableProperty] public partial bool EffectCards { get; set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Reencodes))]
-    public partial bool EffectCards { get; set; }
+    public partial int Resolution { get; set; }
 
-    [JsonIgnore] public bool Reencodes => UseVapourSynth || HardSub || EffectCards;
+    [JsonIgnore] public bool Upscales => Resolution != SourceResolution;
+
+    /// <summary>
+    /// Name cards are left out because the engine draws them without x265 when nothing else re-encodes.
+    /// </summary>
+    [JsonIgnore] public bool Reencodes => UseVapourSynth || HardSub || Upscales;
 
     /// <summary>
     /// Null means the default. The default spelled out is stored as null too, because a stored
@@ -217,6 +229,12 @@ public sealed partial class RunOptions : ObservableObject
         if (EffectCards)
         {
             arguments.Add("--effect-cards");
+        }
+
+        if (Upscales)
+        {
+            arguments.Add("--upscale");
+            arguments.Add(Resolution.ToString(CultureInfo.InvariantCulture));
         }
 
         if (Reencodes)

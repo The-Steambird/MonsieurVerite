@@ -18,8 +18,6 @@ public class RunOptionsTests(ITestOutputHelper output)
             [
                 "--default-audio", "ja", "--default-sub", "EN", "--audio-codec", "flac", "--skip-existing",
                 "--effect-cards",
-                "--crf", RunOptions.DefaultCrf.ToString(CultureInfo.InvariantCulture),
-                "--preset", RunOptions.DefaultPreset,
             ],
             options.ToArguments());
     }
@@ -33,6 +31,7 @@ public class RunOptionsTests(ITestOutputHelper output)
         Assert.Contains(RunOptions.SubtitleLanguages, language => language.Code == options.DefaultSubtitle);
         Assert.Contains(options.AudioCodec, RunOptions.AudioCodecs);
         Assert.Contains(options.EffectivePreset, RunOptions.Presets);
+        Assert.Contains(options.Resolution, RunOptions.Resolutions);
     }
 
     [Fact]
@@ -186,13 +185,14 @@ public class RunOptionsTests(ITestOutputHelper output)
             UseVapourSynth = true,
             HardSub = true,
             EffectCards = true,
+            Resolution = 2160,
         };
 
         Assert.Equal(
             [
                 "--default-audio", "en", "--default-sub", "JP", "--audio-codec", "opus",
                 "--no-cleanup", "--skip-existing", "--flat",
-                "--vapoursynth", "--hard-sub", "--effect-cards",
+                "--vapoursynth", "--hard-sub", "--effect-cards", "--upscale", "2160",
                 "--crf", RunOptions.DefaultCrf.ToString(CultureInfo.InvariantCulture),
                 "--preset", RunOptions.DefaultPreset,
             ],
@@ -200,28 +200,29 @@ public class RunOptionsTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(true, false, false, "--vapoursynth")]
-    [InlineData(false, true, false, "--hard-sub")]
-    [InlineData(false, false, true, "--effect-cards")]
+    [InlineData(true, false, 1080, "--vapoursynth")]
+    [InlineData(false, true, 1080, "--hard-sub")]
+    [InlineData(false, false, 1440, "--upscale", "1440")]
     public void EncoderSettingsRideWithWhicheverOptionReencodes(
-        bool vapourSynth, bool hardSub, bool effectCards, string flag)
+        bool vapourSynth, bool hardSub, int resolution, params string[] flag)
     {
         var options = new RunOptions
         {
-            Crf = 18, Preset = "medium", X265Params = "aq-mode=3", SkipExisting = false, EffectCards = false,
+            Crf = 18, Preset = "medium", X265Params = "aq-mode=3", SkipExisting = false, EffectCards = true,
         };
 
         Assert.DoesNotContain("--crf", options.ToArguments());
         Assert.False(options.Reencodes);
 
+        options.EffectCards = false;
         options.UseVapourSynth = vapourSynth;
         options.HardSub = hardSub;
-        options.EffectCards = effectCards;
+        options.Resolution = resolution;
         Assert.True(options.Reencodes);
         Assert.Equal(
             [
                 "--default-audio", "ja", "--default-sub", "EN", "--audio-codec", "flac",
-                flag, "--crf", "18", "--preset", "medium", "--x265-params", "aq-mode=3",
+                .. flag, "--crf", "18", "--preset", "medium", "--x265-params", "aq-mode=3",
             ],
             options.ToArguments());
     }
@@ -256,6 +257,7 @@ public class RunOptionsTests(ITestOutputHelper output)
             UseVapourSynth = true,
             HardSub = true,
             EffectCards = false,
+            Resolution = 1440,
             Crf = 20,
             Preset = "fast",
             X265Params = "x=1",
