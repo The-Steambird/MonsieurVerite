@@ -89,6 +89,7 @@ public class RunOptionsTests(ITestOutputHelper output)
         Assert.Equal(Quoted(source, @"tuning = \["), RunOptions.X265Tuning.Split(':'));
         Assert.Equal(Quoted(source, @"tuning \+= \["), RunOptions.X265Effort.Split(':'));
         Assert.Equal(Quoted(source, @"preset in \("), RunOptions.X265EffortPresets);
+        Assert.Equal(Quoted(source, @"X265_PRESETS = \["), RunOptions.Presets);
 
         var crf = Regex.Match(source, @"^DEFAULT_CRF = ([\d.]+)", RegexOptions.Multiline).Groups[1].Value;
         var preset = Regex.Match(source, "^DEFAULT_PRESET = \"(\\w+)\"", RegexOptions.Multiline).Groups[1].Value;
