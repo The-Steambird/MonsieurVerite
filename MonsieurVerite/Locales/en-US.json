@@ -72,7 +72,7 @@
   "ENGINE_MISSING_MESSAGE": "charlotte-cli.exe is missing. Choose it in Settings, or put it in the same folder as charlotte-gui.exe.",
   "ENGINE_MISSING_DETAIL": "Expected: {path}",
   "FONTS_MISSING_TITLE": "Game fonts not found",
-  "FONTS_MISSING_MESSAGE": "Subtitles will use the default system font, name card drawing will be disabled.. To fix this, copy the font folder from a Genshin Impact installation to the folder that has charlotte-cli.exe.",
+  "FONTS_MISSING_MESSAGE": "Subtitles will use the default system font, name card drawing will be disabled. To fix this, copy the font folder from a Genshin Impact installation to the folder that has charlotte-cli.exe.",
   "FONTS_MISSING_DETAIL": "Copy from: {source}\nCopy to: {target}",
   "CONTINUE": "Continue",
   "DONT_SHOW_AGAIN": "Don't show again",
