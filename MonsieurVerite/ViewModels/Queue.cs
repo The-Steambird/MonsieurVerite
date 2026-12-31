@@ -20,6 +20,7 @@ public enum ItemStatus
     Queued,
     Running,
     Done,
+    NotEncoded,
     Skipped,
     Error,
     Cancelled,
@@ -152,7 +153,7 @@ public sealed partial class QueueItem : ObservableObject
     public partial string Detail { get; set; }
 
     public bool HasProgress =>
-        Status is ItemStatus.Running or ItemStatus.Done or ItemStatus.Error;
+        Status is ItemStatus.Running or ItemStatus.Done or ItemStatus.NotEncoded or ItemStatus.Error;
 
     public string StatusLabel => Status switch
     {
@@ -160,6 +161,7 @@ public sealed partial class QueueItem : ObservableObject
         ItemStatus.Queued => Strings.STATUS_QUEUED,
         ItemStatus.Running => Strings.STATUS_RUNNING,
         ItemStatus.Done => Strings.STATUS_DONE,
+        ItemStatus.NotEncoded => Strings.STATUS_NOT_ENCODED,
         ItemStatus.Skipped => Strings.STATUS_SKIPPED,
         ItemStatus.Error => Strings.STATUS_ERROR,
         ItemStatus.Cancelled => Strings.STATUS_CANCELLED,
@@ -187,6 +189,12 @@ public sealed partial class QueueItem : ObservableObject
     public void MarkDone(string output)
     {
         SetState(ItemStatus.Done, "", 100);
+        OutputPath = output;
+    }
+
+    public void MarkNotEncoded(string output)
+    {
+        SetState(ItemStatus.NotEncoded, Strings.NOT_ENCODED_DETAIL, 100);
         OutputPath = output;
     }
 

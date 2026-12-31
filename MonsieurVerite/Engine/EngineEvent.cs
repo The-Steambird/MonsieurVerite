@@ -101,6 +101,7 @@ public sealed record ResultEvent : EngineEvent
 {
     public string File { get; init; } = "";
     public string Output { get; init; } = "";
+    public string Status { get; init; } = "";
 }
 
 public sealed record ErrorEvent : EngineEvent

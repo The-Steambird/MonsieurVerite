@@ -359,6 +359,9 @@
             <DataTrigger Binding="{Binding Status}" Value="Done">
                 <Setter Property="Background" Value="{StaticResource OkSoftBrush}" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="NotEncoded">
+                <Setter Property="Background" Value="{StaticResource WarnSoftBrush}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Cancelled">
                 <Setter Property="Background" Value="{StaticResource WarnSoftBrush}" />
             </DataTrigger>
@@ -381,6 +384,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Done">
                 <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="NotEncoded">
+                <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Cancelled">
                 <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
@@ -452,6 +458,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Done">
                 <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="NotEncoded">
+                <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Error">
                 <Setter Property="Foreground" Value="{StaticResource BadBrush}" />

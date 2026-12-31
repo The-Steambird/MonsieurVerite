@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using MonsieurVerite.Engine;
 using MonsieurVerite.ViewModels;
 
@@ -53,6 +54,25 @@ public class EngineRunTests : ViewModelTest
         run.Apply(new ResultEvent { File = "a.usm", Output = output });
         Assert.Equal(ItemStatus.Done, item.Status);
         Assert.Equal(100, item.Progress);
+        Assert.Equal(output, item.OutputPath);
+    }
+
+    [Fact]
+    public void AFailedEncodeIsNotShownAsDone()
+    {
+        var viewModel = NewViewModel();
+        var run = NewRun(viewModel);
+        var item = Add(viewModel, "a.usm");
+        var output = Scratch.File(Path.Combine("out", "a", "a.mkv"));
+        var line = JsonSerializer.Serialize(
+            new { type = "result", file = "a.usm", stem = "a", output, status = "encode_failed" });
+
+        run.Apply(new JobStartEvent { File = "a.usm" });
+        run.Apply(EngineEvent.Parse(line));
+
+        Assert.Equal(ItemStatus.NotEncoded, item.Status);
+        Assert.Equal("Not encoded", item.StatusLabel);
+        Assert.Equal("The encode failed and the video was saved without it", item.Detail);
         Assert.Equal(output, item.OutputPath);
     }
 

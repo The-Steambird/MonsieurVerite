@@ -188,6 +188,10 @@ internal sealed class EngineRun(
                 current.Progress = progress.Current * 100.0 / progress.Total;
                 break;
 
+            case ResultEvent { Status: "encode_failed" } result:
+                items.Find(result.File)?.MarkNotEncoded(result.Output);
+                break;
+
             case ResultEvent result:
                 items.Find(result.File)?.MarkDone(result.Output);
                 break;
